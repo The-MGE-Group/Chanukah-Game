@@ -6,7 +6,7 @@
    In the text, {to} is the winner and {from} is the other player.
    Changing either name on the home screen re-arms every gift. So does a new id.
 
-   kind "hanukkah": blue and gold pack, gold sticker that says "Wait for it", then the card.
+   kind "hanukkah": blue and gold pack, gold "Wait for it" sticker, then a greeting card. Keep t and s short: t is the big line, s the signature.
    kind "starbucks": prize pack, peel sticker, then a gift card on its carrier with the value under a scratch strip.
      img: optional photo of the real card (put the file in this folder, e.g. "starbucks-card.jpg"),
      shown as the card face. Never put the card number or PIN anywhere in this site.
@@ -19,9 +19,9 @@ window.GIFTS = [
   { id: "reeses-1", kind: "item", art: "reeses",
     t: "Sweet win.", list: "Reese's Pieces" },
   { id: "hanukkah-1b", for: 0, kind: "hanukkah",
-    t: "{from}, go get it.", s: "{to}, close your eyes. Your Hanukkah gift is on its way.", list: "Hanukkah gift from {from}" },
+    t: "Close your eyes, {to}.", s: "A gift from {from}", list: "Hanukkah gift from {from}" },
   { id: "hanukkah-2b", for: 1, kind: "hanukkah",
-    t: "{from}, go get it.", s: "{to}, close your eyes. Your Hanukkah gift is on its way.", list: "Hanukkah gift from {from}" },
+    t: "Close your eyes, {to}.", s: "A gift from {from}", list: "Hanukkah gift from {from}" },
   { id: "cable-1", kind: "item", art: "cable",
     t: "Fully charged.", list: "USB-C charging cable" },
   { id: "mug-1", kind: "item", art: "mug",

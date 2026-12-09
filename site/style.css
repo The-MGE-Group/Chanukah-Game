@@ -452,26 +452,35 @@ h1{letter-spacing:-.055em}
 @media (prefers-reduced-motion:reduce){.hc{transition:none}}
 
 /* ---------- special gifts ---------- */
-/* Hanukkah card: midnight blue, gold rule, a lit menorah */
-.k-hanukkah{background:radial-gradient(120% 80% at 50% 0%,#2a4ab0,#13245c 62%,#0c1840);color:#f5efe0}
-.k-hanukkah::before{content:"";position:absolute;inset:10px;border:1px solid rgba(232,196,106,.45);border-radius:15px;pointer-events:none}
-.k-hanukkah .t{color:#e8c46a;letter-spacing:.08em;text-transform:uppercase;font-size:12px;font-weight:600}
-.k-hanukkah .h{font-size:12cqw;text-wrap:balance;line-height:1;color:#fff6dc}
-.k-hanukkah .s{color:#d9d3c2;max-width:26ch}
-.k-hanukkah .f{color:#e8c46a;opacity:.9}
-.menorah{display:block;width:58%;margin:0 0 7cqw}
-svg .cd{fill:#f5efe0}svg .fl{fill:#ffc94a}svg .br{stroke:#e8c46a}
+/* Hanukkah card: a centered greeting. Midnight sky, gold frame, a lit menorah, one line and a signature. */
+.k-hanukkah{background:radial-gradient(70% 42% at 50% 44%,rgba(255,186,74,.2),transparent 70%),radial-gradient(130% 90% at 50% 0%,#24419e,#122259 58%,#0a1537);color:#fff3d6;align-items:center;justify-content:center;gap:6cqw;text-align:center;padding:9cqw 8cqw}
+.k-hanukkah::before{content:"";position:absolute;inset:10px;border:1px solid rgba(232,196,106,.55);border-radius:15px;box-shadow:inset 0 0 0 4px #122259,inset 0 0 0 5px rgba(232,196,106,.25);pointer-events:none}
+.hk-sky{position:absolute;inset:0;pointer-events:none;opacity:.8;background:
+  radial-gradient(1.4px 1.4px at 14% 16%,#f6e3a8 99%,transparent),radial-gradient(1px 1px at 30% 9%,#fff 99%,transparent),radial-gradient(1.6px 1.6px at 78% 13%,#f6e3a8 99%,transparent),
+  radial-gradient(1px 1px at 88% 30%,#fff 99%,transparent),radial-gradient(1.2px 1.2px at 9% 42%,#fff 99%,transparent),radial-gradient(1px 1px at 62% 7%,#fff 99%,transparent),
+  radial-gradient(1.3px 1.3px at 92% 62%,#f6e3a8 99%,transparent),radial-gradient(1px 1px at 7% 74%,#f6e3a8 99%,transparent),radial-gradient(1px 1px at 84% 86%,#fff 99%,transparent),radial-gradient(1.2px 1.2px at 20% 90%,#fff 99%,transparent)}
+.hk-eye{position:relative;display:flex;align-items:center;gap:3cqw;color:#e8c46a;font:600 3.4cqw/1 var(--display);letter-spacing:.28em;text-transform:uppercase;padding-left:.28em}
+.hk-eye::before,.hk-eye::after{content:"";width:7cqw;height:1px;background:currentColor;opacity:.6}
+.k-hanukkah .menorah{position:relative;display:block;width:78%;margin:0;filter:drop-shadow(0 0 10px rgba(255,190,80,.25))}
+.hk-msg{position:relative}
+.k-hanukkah .h{font:400 11cqw/1.06 Georgia,"Iowan Old Style","Times New Roman",serif;letter-spacing:-.01em;text-wrap:balance;color:#fff3d6}
+.k-hanukkah .s{font:italic 400 5.2cqw/1.2 Georgia,"Iowan Old Style","Times New Roman",serif;color:#e8c46a;margin:3.5cqw auto 0;max-width:none}
+svg .cd{fill:#f5efe0}svg .fl{fill:#ffc94a}svg .br{stroke:#e8c46a}svg .bs{fill:#e8c46a}svg .gl{fill:url(#hk-glow);opacity:0}
+.menorah .gl{opacity:.8;transform-box:fill-box;transform-origin:50% 50%;animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:1;transform:scale(1.12)}}
 .menorah .fl,.hk-art .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.3s ease-in-out infinite alternate}
 @keyframes flick{0%{transform:scale(1,1)}40%{transform:scale(.88,1.12) rotate(-3deg)}100%{transform:scale(1.06,.92) rotate(2deg)}}
 
-/* Hanukkah sticker: brushed gold, "Wait for it" */
-.hk-seal .sticker{background:linear-gradient(160deg,#ecd287,#c79a3a 42%,#f4e1a0 68%,#b98a2c);color:#13245c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+/* Hanukkah sticker: brushed gold, a navy menorah and "Wait for it", centered */
+.hk-seal .sticker{background:linear-gradient(160deg,#ecd287,#c79a3a 42%,#f4e1a0 68%,#b98a2c);color:#13245c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);justify-content:center;align-items:center;gap:7cqw;text-align:center}
+.hk-seal .sticker::before{content:"";position:absolute;inset:10px;border:1px solid rgba(19,36,92,.3);border-radius:15px;pointer-events:none}
 .hk-seal .sticker::after{background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%)}
-.hk-seal .sticker .sl{font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
-.hk-seal .sticker b{font-size:16cqw;line-height:.95}
-.hk-art{display:block;width:46%;opacity:.9}
+.hk-seal .sticker .sl{display:none}
+.hk-seal .sticker b{font:400 11cqw/1 Georgia,"Iowan Old Style","Times New Roman",serif;letter-spacing:-.01em}
+.hk-seal .sticker .pe{position:absolute;right:7cqw;bottom:7cqw}
+.hk-art{display:block;width:62%}
 .hk-art svg{display:block;width:100%}
-.hk-art .cd{fill:#13245c}.hk-art .fl{fill:#13245c}.hk-art .br{stroke:#13245c}
+.hk-art .cd,.hk-art .fl,.hk-art .bs{fill:#13245c}.hk-art .br{stroke:#13245c}
 
 /* Hanukkah pack: midnight foil, gold menorah emblem, gold serif title */
 .pk-hanukkah .foilbg{background:linear-gradient(135deg,#0f1f55,#23408f 30%,#0b1842 55%,#2a4ab0 75%,#0f1f55);color:#f8efd6}
@@ -479,11 +488,12 @@ svg .cd{fill:#f5efe0}svg .fl{fill:#ffc94a}svg .br{stroke:#e8c46a}
 .pk-hanukkah .art b{font:600 15cqw/1 Georgia,"Iowan Old Style",serif;letter-spacing:-.01em;color:#f1d68a;text-shadow:0 1px 0 rgba(0,0,0,.4)}
 .pk-hanukkah .art::before{content:"";position:absolute;inset:6px;border:1px solid rgba(232,196,106,.3);border-radius:3px;pointer-events:none}
 .pk-hanukkah .art .pl{color:#f1dc9c;opacity:.95;letter-spacing:.04em}
+.pk-hanukkah .art .pl:last-child{font:italic 400 15px/1 Georgia,"Iowan Old Style",serif;letter-spacing:0}
 .pk-hanukkah .band{background:linear-gradient(90deg,#b98a2c,#f2dc95,#c79a3a,#f6e3a8,#b98a2c) calc(var(--mx) * 2) 0/200% 100%}
 .pk-hanukkah .emb{height:auto;aspect-ratio:1;width:30cqw}
 .pk-hanukkah .emb::before{background:conic-gradient(#b98a2c,#f6e3a8,#c79a3a,#fff2c4,#b98a2c)}
 .pk-hanukkah .emb span{margin:3px;background:radial-gradient(circle at 35% 30%,#2a4ab0,#0b1842)}
-.emb-m{width:72%;display:block}
+.emb-m{width:74%;display:block;margin-top:4%}
 
 /* Starbucks gift card on its carrier: house green top, cream paper, the card, a scratch-off balance */
 .k-sbux{background:linear-gradient(180deg,#1e3932 0 46%,#f2f0eb 46%);color:#1e3932;padding:6cqw 7cqw;gap:0}

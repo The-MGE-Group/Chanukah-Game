@@ -247,14 +247,22 @@ function setWon(p, score) {
 }
 
 /* ---------- special gifts ---------- */
+/* a nine-branch menorah: nested curved arms, the shamash raised in the middle, every candle lit */
 const menorah = cls => {
-  let c = "";
-  for (let i = 0; i < 9; i++) {
-    const x = 8 + i * 13, mid = i === 4, top = mid ? 12 : 22;
-    c += `<rect x="${x - 2.6}" y="${top}" width="5.2" height="${mid ? 32 : 22}" rx="1.4" class="cd"/>`
-      + `<path class="fl" style="animation-delay:${(i * 0.17).toFixed(2)}s" d="M${x} ${top - 11}c3.2 3.6 3.6 6.4 0 9c-3.6-2.6-3.2-5.4 0-9z"/>`;
+  let arms = "", cups = "", lit = "";
+  for (let k = 1; k <= 4; k++) {
+    const d = k * 12.5, lo = (40 + d * .8).toFixed(1);
+    arms += `M${60 - d} 40C${60 - d} ${lo} ${60 + d} ${lo} ${60 + d} 40`;
   }
-  return `<svg class="${cls}" viewBox="0 0 120 78" aria-hidden="true">${c}<path class="br" d="M6 44h108M60 44v26M46 72h28" fill="none" stroke-width="4" stroke-linecap="round"/></svg>`;
+  for (let i = 0; i < 9; i++) {
+    const x = 10 + i * 12.5, mid = i === 4, cup = mid ? 28 : 38, top = cup - (mid ? 14 : 12);
+    cups += `<rect class="bs" x="${x - 4}" y="${cup}" width="8" height="4" rx="1.6"/>`;
+    lit += `<circle class="gl" cx="${x}" cy="${top - 5}" r="9"/>`
+      + `<rect class="cd" x="${x - 2.2}" y="${top}" width="4.4" height="${cup - top}" rx="1"/>`
+      + `<path class="fl" style="animation-delay:${(i * .17).toFixed(2)}s" d="M${x} ${top - 11}c3.2 3.6 3.6 6.4 0 9c-3.6-2.6-3.2-5.4 0-9z"/>`;
+  }
+  return `<svg class="${cls}" viewBox="0 0 120 86" aria-hidden="true"><path class="br" d="${arms}M60 30V78" fill="none" stroke-width="3" stroke-linecap="round"/>`
+    + `<path class="bs" d="M47 84Q47 77 60 77Q73 77 73 84Z"/>${cups}${lit}</svg>`;
 };
 const fill = (t, p) => esc(t || "").replace(/\{from\}/g, esc(name(1 - p))).replace(/\{to\}/g, esc(name(p)));
 
@@ -280,9 +288,11 @@ function giftCard(g, p) {
       <div class="f">${foot}</div>
     </article>`;
   }
-  return `<article class="card k-hanukkah"><div class="t"><span>Happy Hanukkah</span></div>
-      <div>${menorah("menorah")}<div class="h">${fill(g.t, p)}</div><p class="s">${fill(g.s, p)}</p></div>
-      <div class="f">${foot}</div></article>`;
+  return `<article class="card k-hanukkah"><span class="hk-sky" aria-hidden="true"></span>
+      <span class="hk-eye">Happy Hanukkah</span>
+      ${menorah("menorah")}
+      <div class="hk-msg"><div class="h">${fill(g.t, p)}</div>${g.s ? `<p class="s">${fill(g.s, p)}</p>` : ""}</div>
+    </article>`;
 }
 
 function giftPrize(p, g, score) {
@@ -290,8 +300,8 @@ function giftPrize(p, g, score) {
   S.gifts[g.id] = 1;
   DU.prizes.push({ p, t: fill(g.list || g.t, p).replace(/&amp;/g, "&").replace(/&#39;/g, "'") }); keep();
   show("prize");
-  $("#p-name").textContent = `${name(p)} takes the set ${score[p]}–${score[1 - p]}`;
-  $("#p-hint").textContent = sb || st ? "Tear it open" : "This one is special";
+  $("#p-name").textContent = `${name(p)} takes the set ${score[p]}\u2060–\u2060${score[1 - p]}`;
+  $("#p-hint").textContent = "Tear it open";
   $("#p-acts").innerHTML = `<button id="p-open">Open</button>`;
   $("#p-open").onclick = () => seal && seal.open();
   const slot = $("#p-slot"); slot.className = "slot"; slot.dataset.open = "";
@@ -302,7 +312,7 @@ function giftPrize(p, g, score) {
     Snd.win(); hap("heavy");
     const box = document.createElement("div"); box.className = "slot-conf"; slot.appendChild(box); confetti(box);
     setTimeout(() => box.remove(), 1800);
-    $("#p-hint").textContent = sb ? "Enjoy" : st ? it.done : "Happy Hanukkah";
+    $("#p-hint").textContent = sb ? "Enjoy" : st ? it.done : "Chag sameach";
     setActs();
   };
   const step = (verb, hint, s) => {
@@ -316,8 +326,8 @@ function giftPrize(p, g, score) {
   const peeled = sb
     ? () => setTimeout(() => { slot.querySelector(".sbx-val .foil").style.pointerEvents = ""; step("Scratch", "Scratch the balance", scratch); }, 350)
     : () => setTimeout(done, 300);
-  const peel = Seals.peel(card, sb || st ? "Something good" : "Happy Hanukkah", peeled,
-    sb ? { cls: "sb-seal" } : st ? { cls: "it-seal " + it.cls } : { cls: "hk-seal", art: `<span class="hk-art">${menorah("mini")}</span>`, big: "Wait<br>for it…" });
+  const peel = Seals.peel(card, sb || st ? "Something good" : "", peeled,
+    sb ? { cls: "sb-seal" } : st ? { cls: "it-seal " + it.cls } : { cls: "hk-seal", art: `<span class="hk-art">${menorah("mini")}</span>`, big: "Wait for it…" });
   if (sb) {
     scratch = Seals.scratch(card.querySelector(".sbx-val"), "Scratch to reveal", () => setTimeout(done, 300));
     slot.querySelector(".sbx-val .foil").style.pointerEvents = "none";
@@ -325,7 +335,7 @@ function giftPrize(p, g, score) {
   seal = Seals.sleeve(slot, sb ? "Prize" : st ? it.pack : "Hanukkah", () => step("Peel", "Peel it back", peel),
     sb ? { pack: true, top: esc(name(p)), bottom: "Something special inside" }
     : st ? { pack: true, cls: "pk-item " + it.cls, emb: `<i class="it-emb">${ITEMS.gem}</i>`, top: esc(name(p)), bottom: it.bottom }
-       : { pack: true, cls: "pk-hanukkah", emb: menorah("emb-m"), top: esc(name(p)), bottom: "Your Hanukkah gift" });
+       : { pack: true, cls: "pk-hanukkah", emb: menorah("emb-m"), top: esc(name(p)), bottom: `from ${esc(name(1 - p))}` });
 }
 
 /* ---------- end ---------- */
