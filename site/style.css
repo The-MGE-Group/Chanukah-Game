@@ -283,7 +283,7 @@ body[data-screen=arena] .bar{display:none}
 .chip .nm{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip .num{display:block;height:30px;overflow:hidden;font:600 28px/30px var(--display);font-variant-numeric:tabular-nums}
 .chip .roll{display:flex;flex-direction:column}
-.chip .roll b{display:block;font-weight:400;height:30px}
+.chip .roll b{display:block;font-weight:600;height:30px}
 .chip.lead{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 6px 18px -6px var(--c)}
 .chip.lead i{background:#fff}
 .chip.bump{animation:chipBump .7s cubic-bezier(.2,1.6,.4,1)}
@@ -393,3 +393,8 @@ body[data-screen=arena] .bar{display:none}
 .brand,h1,h2,.card .q,.card .h,.art b,.emb span,.sticker b,.ticket .tt,.k-right .ans,.k-wrong .ans,.forfeit p,.pl-card .sc,.mode b,.top b,.half .an,.clock,.bigtxt,.chip .num,.half>.cdn,.word,.safe{letter-spacing:-.035em;font-feature-settings:"ss01","cv11"}
 h1{letter-spacing:-.055em}
 .clock,.chip .num,.pl-card .sc,.half>.cdn{font-feature-settings:"tnum"}
+.hscore{margin:0 0 22px;padding:14px;border-radius:22px;background:var(--panel);border:1px solid var(--line)}
+.hscore[hidden]{display:none}
+.hs-l{display:block;font-size:13px;color:var(--mute);margin:0 0 10px 4px}
+.hscore .chip{background:var(--bg)}
+.hscore .chip.lead{background:var(--c)}

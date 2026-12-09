@@ -22,7 +22,13 @@ function home() {
   $("#n1").value = S.names[0]; $("#n2").value = S.names[1];
   const m = S.match, r = $("#resume");
   r.hidden = !(m && m.n > 0);
-  if (!r.hidden) r.textContent = `Continue · ${name(0)} ${m.wins[0]} – ${m.wins[1]} ${name(1)}`;
+  if (!r.hidden) r.textContent = "Continue";
+  const hs = $("#hscore"); hs.hidden = r.hidden;
+  if (!r.hidden) {
+    const w = m.wins, lead = w[0] === w[1] ? -1 : (w[0] > w[1] ? 0 : 1);
+    const chip = q => `<span class="chip c${q}${q === lead ? " lead" : ""}"><i></i><span class="nm">${esc(name(q))}</span><span class="num"><span class="roll"><b>${w[q]}</b></span></span></span>`;
+    hs.innerHTML = `<span class="hs-l">Game in progress</span><div class="sb">${chip(0)}${chip(1)}</div>`;
+  }
   r.classList.toggle("pri", !r.hidden); $("#start").classList.toggle("pri", r.hidden);
   $("#start").textContent = r.hidden ? "Start" : "New game";
   if (!r.hidden) r.after($("#start"));
@@ -71,7 +77,7 @@ function next() {
   $("#d-n").textContent = `Round ${DU.n}`;
   scoreboard(); keep();
   const slot = $("#d-slot"); slot.className = "slot"; slot.dataset.open = "1";
-  slot.innerHTML = card(`k-duel app fx-${g.fx}" style="--c0:${g.c[0]};--c1:${g.c[1]}`, "", `<div><div class="h">${esc(g.t)}</div><p class="s">${esc(g.d)}</p></div>`, `<span>${esc(name(1))} on top</span><span>${esc(name(0))} on bottom</span>`);
+  slot.innerHTML = card(`k-duel app fx-${g.fx}" style="--c0:${g.c[0]};--c1:${g.c[1]}`, "", `<div><div class="h">${esc(g.t)}</div><p class="s">${esc(g.d)}</p></div>`);
   slot.querySelector(".card").classList.add("pop");
 }
 $("#d-play").addEventListener("click", () => { Snd.tap(); arena(DU.g.k, won); });
