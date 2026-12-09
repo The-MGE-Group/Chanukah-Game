@@ -63,7 +63,7 @@ const Seals = (() => {
     for (let k = -h; k < w; k += 7) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + h, h); x.stroke(); }
     x.strokeStyle = "rgba(0,0,0,.12)"; x.setLineDash([3, 4]); x.strokeRect(14, 14, w - 28, h - 28); x.setLineDash([]);
     x.fillStyle = "rgba(30,32,36,.55)"; x.textAlign = "center";
-    x.font = `400 ${Math.round(w * 0.14)}px "Instrument Serif", Georgia, serif`; x.fillText(label, w / 2, h / 2 - 4);
+    x.font = `600 ${Math.round(w * 0.13)}px "Inter Tight", system-ui, sans-serif`; x.fillText(label, w / 2, h / 2 - 4);
     x.font = '500 13px "Inter Tight", sans-serif'; x.fillText("Scratch to reveal", w / 2, h / 2 + 24);
     let last = null, moves = 0, done = false;
     const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * w / r.width, y: (e.clientY - r.top) * h / r.height }; };

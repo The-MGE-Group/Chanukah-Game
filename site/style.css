@@ -1,10 +1,10 @@
-/* Unsealed: a quiet, premium table. Near-white or near-black ground, four card colours, serif prompts. */
-:root{color-scheme:light dark;--bg:light-dark(#f7f5f1,#0f0f10);--ink:light-dark(#141414,#efeee9);--mute:light-dark(#5b5955,#a6a49f);--line:light-dark(#e0ddd7,#2b2b2e);--panel:light-dark(#efece6,#19191c);--btn:light-dark(#141414,#efeee9);--btnink:light-dark(#fff,#111);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--cw:min(84vw,340px,calc((100dvh - 340px) * .714))}
+/* Unsealed: a quiet, premium table. Near-white or near-black ground, four card colours, clean sans type. */
+:root{color-scheme:light dark;--sans:"Inter Tight";--display:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;--bg:light-dark(#f7f5f1,#0f0f10);--ink:light-dark(#141414,#efeee9);--mute:light-dark(#5b5955,#a6a49f);--line:light-dark(#e0ddd7,#2b2b2e);--panel:light-dark(#efece6,#19191c);--btn:light-dark(#141414,#efeee9);--btnink:light-dark(#fff,#111);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--cw:min(84vw,340px,calc((100dvh - 340px) * .714))}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans),system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 p{margin:0}
-button{font:500 16px "Inter Tight",system-ui,sans-serif;min-height:48px;padding:0 22px;border-radius:99px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}
+button{font:500 16px var(--sans),system-ui,sans-serif;min-height:48px;padding:0 22px;border-radius:99px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}
 button.pri{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 button.inv{background:#f1efe9;color:#121113;border-color:#f1efe9}
 button.big{width:100%;min-height:56px;font-size:17px}
@@ -14,7 +14,7 @@ button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-
 
 .bar{position:fixed;top:0;left:0;right:0;height:calc(56px + var(--st));padding:var(--st) 10px 0 18px;display:flex;align-items:center;justify-content:space-between;z-index:30;pointer-events:none}
 .bar>*{pointer-events:auto}
-.brand{font:400 24px "Instrument Serif",Georgia,serif;border:0;padding:0;min-height:44px}
+.brand{font:600 24px var(--display);border:0;padding:0;min-height:44px}
 .icons{display:flex;gap:2px}
 .ib{width:44px;height:44px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;position:relative}
 .ib svg{width:22px;height:22px}
@@ -30,12 +30,12 @@ body[data-screen=intro] .brand{visibility:hidden}
 /* intro */
 #s-intro{justify-content:flex-start}
 .intro{width:min(520px,100%);margin:auto 0}
-h1{font:400 clamp(68px,19vw,112px)/.9 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.01em}
-h2{font:400 clamp(40px,11vw,64px)/1 "Instrument Serif",Georgia,serif;margin:0;text-wrap:balance}
+h1{font:600 clamp(68px,19vw,112px)/.9 var(--display);margin:0;letter-spacing:-.01em}
+h2{font:600 clamp(40px,11vw,64px)/1 var(--display);margin:0;text-wrap:balance}
 .tag{color:var(--mute);font-size:18px;margin:14px 0 26px;max-width:32ch}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fl{display:grid;gap:6px;font-size:13px;color:var(--mute)}
-input[type=text]{font:16px "Inter Tight",sans-serif;min-height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+input[type=text]{font:16px var(--sans),sans-serif;min-height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
 .heat{border:0;padding:0;margin:22px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .heat legend{font-size:13px;color:var(--mute);padding:0;margin-bottom:8px}
 .heat label{position:relative}
@@ -66,9 +66,9 @@ input[type=text]{font:16px "Inter Tight",sans-serif;min-height:50px;padding:0 14
 .card{position:absolute;inset:0;border-radius:22px;padding:7cqw;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 1px 1px rgba(0,0,0,.06),0 22px 44px -20px rgba(0,0,0,.4);transition:transform .25s ease}
 .card .t{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px}
 .card .t svg{width:18px;height:18px}
-.card .q{font:400 clamp(20px,8.4cqw,30px)/1.13 "Instrument Serif",Georgia,serif;text-wrap:balance}
+.card .q{font:600 clamp(20px,8.4cqw,30px)/1.13 var(--display);text-wrap:balance}
 .card .q.long{font-size:clamp(19px,7.4cqw,27px)}
-.card .h{font:400 20cqw/1 "Instrument Serif",Georgia,serif}
+.card .h{font:600 20cqw/1 var(--display)}
 .card .s{font-size:15px;line-height:1.4;margin-top:10px;max-width:24ch}
 .card .f{display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}
 .heatd{display:flex;gap:4px}.heatd i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25}.heatd i.on{opacity:1}
@@ -76,7 +76,7 @@ input[type=text]{font:16px "Inter Tight",sans-serif;min-height:50px;padding:0 14
 .k-dare{background:#e5432b;color:#fff5f0}
 .k-mind{background:#2646d4;color:#f1f3ff}
 .k-guess{background:#f6f2ea;color:#1d1a16}
-.k-guess .q{font-style:italic;font-size:clamp(24px,10cqw,36px)}
+.k-guess .q{font-size:clamp(24px,10cqw,36px)}
 .k-wild{color:#1d1b22;background:linear-gradient(115deg,#ffd9e8,#cfeeff 28%,#e6ffd4 48%,#fff0c9 66%,#eadcff 84%,#ffd9e8);background-size:220% 220%;background-position:var(--mx) var(--my)}
 .k-wild::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 6px,rgba(255,255,255,.35) 7px 8px);mix-blend-mode:overlay;pointer-events:none}
 .k-back{background:#151417;color:#efeee9;align-items:center;justify-content:center;text-align:center}
@@ -110,13 +110,13 @@ input[type=text]{font:16px "Inter Tight",sans-serif;min-height:50px;padding:0 14
 .pouch{position:absolute;left:0;right:0;bottom:0;transition:transform .75s cubic-bezier(.5,0,.75,.3),opacity .45s ease .35s}
 .pouch .sh::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.5),transparent 8%,transparent 92%,rgba(0,0,0,.5)),radial-gradient(120% 70% at 50% 45%,rgba(255,255,255,.08),transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 2px,transparent 2px 6px) bottom/100% 16px no-repeat}
 .art{position:absolute;inset:14px 14px 22px;border:1px solid rgba(255,255,255,.16);border-radius:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center}
-.art b{font:400 14cqw/1 "Instrument Serif",Georgia,serif;padding:0 6%}
+.art b{font:600 14cqw/1 var(--display);padding:0 6%}
 .art .pl{font-size:13px;opacity:.78}
 .is-pack .art b{font-size:17cqw}
 .emb{position:relative;width:26cqw;height:26cqw;border-radius:50%;margin-bottom:6px;display:grid}
 .emb::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffd9e8,#cfeeff,#e6ffd4,#fff0c9,#eadcff,#ffd9e8);animation:spin 7s linear infinite}
 @keyframes spin{to{rotate:360deg}}
-.emb span{position:relative;margin:2px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3d3b42,#1a191d);display:grid;place-items:center;font:italic 400 15cqw/1 "Instrument Serif",Georgia,serif;color:#f3f1ec}
+.emb span{position:relative;margin:2px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3d3b42,#1a191d);display:grid;place-items:center;font:600 15cqw/1 var(--display);color:#f3f1ec}
 .band{position:absolute;left:0;right:0;bottom:30px;height:7px;opacity:.85;background:linear-gradient(90deg,#ffd9e8,#cfeeff,#e6ffd4,#fff0c9,#eadcff,#ffd9e8) calc(var(--mx) * 2) 0/200% 100%}
 .sleeve.puff .pouch{animation:puff .35s ease}
 @keyframes puff{50%{scale:1.025}}
@@ -137,7 +137,7 @@ input[type=text]{font:16px "Inter Tight",sans-serif;min-height:50px;padding:0 14
 .sticker{position:absolute;inset:0;border-radius:22px;padding:7cqw;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,#242426,#111 60%,#1d1d20);color:#f3f1ec;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);cursor:grab}
 .sticker::after{content:"";position:absolute;inset:0;border-radius:22px;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.09) 45%,transparent 60%);pointer-events:none}
 .sticker .sl{font-size:14px;font-weight:500}
-.sticker b{font:400 17cqw/1 "Instrument Serif",Georgia,serif}
+.sticker b{font:600 17cqw/1 var(--display)}
 .sticker .pe{display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:13px;opacity:.8;padding-right:24px}
 .back{position:absolute;inset:0;border-radius:22px}
 
@@ -164,9 +164,9 @@ input[type=text]{font:16px "Inter Tight",sans-serif;min-height:50px;padding:0 14
 /* ticket */
 .ticket{position:relative;width:100%;background:#f4efe6;color:#2a1d14;border-radius:16px;padding:22px 24px;text-align:left;display:grid;gap:6px;-webkit-mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
 .ticket .tl{font-size:13px;opacity:.7}
-.ticket .tt{font:400 28px/1.08 "Instrument Serif",Georgia,serif;max-width:80%;text-wrap:balance}
+.ticket .tt{font:600 28px/1.08 var(--display);max-width:80%;text-wrap:balance}
 .ticket .tf{font-size:13px;opacity:.7;margin-top:6px}
-.ticket .stamp{position:absolute;right:16px;top:16px;width:78px;height:78px;border-radius:50%;border:2px solid #c8341f;color:#c8341f;display:grid;place-items:center;font:600 13px/1.1 "Inter Tight",sans-serif;transform:rotate(-14deg);text-align:center}
+.ticket .stamp{position:absolute;right:16px;top:16px;width:78px;height:78px;border-radius:50%;border:2px solid #c8341f;color:#c8341f;display:grid;place-items:center;font:600 13px/1.1 var(--sans),sans-serif;transform:rotate(-14deg);text-align:center}
 .ticket.used{opacity:.55}
 .ticket.used .tt{text-decoration:line-through}
 button.ticket{border:0;min-height:0;font:inherit;cursor:pointer}
@@ -188,7 +188,7 @@ button.ticket{border:0;min-height:0;font:inherit;cursor:pointer}
 .k-right{background:#f6f2ea;color:#1d1a16}
 .k-wrong{background:#151417;color:#efeee9}
 .k-right .h,.k-wrong .h{font-size:19cqw;margin-bottom:8px}
-.k-right .ans,.k-wrong .ans{font:400 clamp(20px,8cqw,28px)/1.15 "Instrument Serif",Georgia,serif;text-wrap:balance}
+.k-right .ans,.k-wrong .ans{font:600 clamp(20px,8cqw,28px)/1.15 var(--display);text-wrap:balance}
 .k-right .you,.k-wrong .you{font-size:14px;opacity:.7;margin-top:10px}
 .slot.quiz{--cw:min(84vw,330px,calc((100dvh - 470px) * .714));width:var(--cw)}
 .opts{display:grid;gap:8px;width:min(84vw,360px)}
@@ -198,11 +198,11 @@ button.ticket{border:0;min-height:0;font:inherit;cursor:pointer}
 .opts button.gone{visibility:hidden}
 .forfeit{width:min(84vw,360px);border:1px dashed var(--ink);border-radius:16px;padding:14px 16px;display:grid;gap:4px}
 .forfeit b{font-size:13px;font-weight:600}
-.forfeit p{font:400 21px/1.2 "Instrument Serif",Georgia,serif}
+.forfeit p{font:600 21px/1.2 var(--display)}
 .board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}
 .pl-card{border-radius:18px;padding:16px;display:grid;gap:2px}
 .pl-card .nm{font-size:14px;font-weight:500}
-.pl-card .sc{font:400 52px/1 "Instrument Serif",Georgia,serif;margin:6px 0 2px}
+.pl-card .sc{font:600 52px/1 var(--display);margin:6px 0 2px}
 .pl-card .tt{font-size:13px;opacity:.8}
 .pl-card.him{background:#f3cac3;color:#3a140f}.pl-card.her{background:#2646d4;color:#f1f3ff}
 .rh{font-size:15px;font-weight:600;margin:16px 0 0}
@@ -217,12 +217,12 @@ body[data-screen=arena] .bar{display:none}
 .intro h1{margin-bottom:28px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
 .mode{min-height:150px;border-radius:22px;border:0;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:start;gap:4px}
-.mode b{font:400 40px/1 "Instrument Serif",Georgia,serif}
+.mode b{font:600 40px/1 var(--display)}
 .mode span{font-size:14px;opacity:.8}
 .m-quiz{background:#f3cac3;color:#3a140f}
 .m-duel{background:#151417;color:#efeee9}
 .top{display:flex;justify-content:space-between;align-items:baseline;width:var(--cw);gap:12px}
-.top b{font:400 34px/1 "Instrument Serif",Georgia,serif}
+.top b{font:600 34px/1 var(--display)}
 .top>span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 .k-duel{background:#151417;color:#efeee9}
 .k-duel.app{background:#2646d4;color:#f1f3ff}
@@ -235,7 +235,7 @@ body[data-screen=arena] .bar{display:none}
 .half{flex:1 1 50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;transition:background .15s,flex-basis .08s linear;padding:20px}
 .h0{background:#2646d4;padding-bottom:calc(20px + var(--sb))}
 .h1{background:#e5432b;transform:rotate(180deg);padding-bottom:calc(20px + var(--st))}
-.half .an{font:400 44px/1 "Instrument Serif",Georgia,serif}
+.half .an{font:600 44px/1 var(--display)}
 .half .as{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;min-height:30px}
 .arena.wait .half{background:#3a393f}
 .arena.go .half{background:#1f8a4c}
@@ -254,8 +254,8 @@ body[data-screen=arena] .bar{display:none}
 .tgt .mini{width:26px;height:26px}
 .bigshape svg{width:min(30vw,120px);height:min(30vw,120px)}
 .bigshape{height:min(30vw,120px)}
-.clock{font:400 clamp(56px,18vw,96px)/1 "Instrument Serif",Georgia,serif;font-variant-numeric:tabular-nums}
-.bigtxt{font:400 clamp(40px,12vw,64px)/1 "Instrument Serif",Georgia,serif}
+.clock{font:600 clamp(56px,18vw,96px)/1 var(--display);font-variant-numeric:tabular-nums}
+.bigtxt{font:600 clamp(40px,12vw,64px)/1 var(--display)}
 .ops{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
 .ops.four{grid-template-columns:repeat(4,1fr)}
 .ops button{min-height:58px;border-radius:16px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;font-weight:600;padding:0}
@@ -281,7 +281,7 @@ body[data-screen=arena] .bar{display:none}
 .chip.c1{--c:#e5432b}
 .chip i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none;transition:background .45s}
 .chip .nm{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip .num{display:block;height:30px;overflow:hidden;font:400 28px/30px "Instrument Serif",Georgia,serif;font-variant-numeric:tabular-nums}
+.chip .num{display:block;height:30px;overflow:hidden;font:600 28px/30px var(--display);font-variant-numeric:tabular-nums}
 .chip .roll{display:flex;flex-direction:column}
 .chip .roll b{display:block;font-weight:400;height:30px}
 .chip.lead{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 6px 18px -6px var(--c)}
@@ -289,7 +289,7 @@ body[data-screen=arena] .bar{display:none}
 .chip.bump{animation:chipBump .7s cubic-bezier(.2,1.6,.4,1)}
 .chip.bump .roll{animation:roll .55s cubic-bezier(.3,1.5,.5,1) forwards}
 .chip.bump::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:2px solid var(--c);animation:ring .8s ease-out forwards;pointer-events:none}
-.chip .plus{position:absolute;right:16px;top:-16px;font:600 13px/1 "Inter Tight",system-ui,sans-serif;color:var(--c);opacity:0;pointer-events:none}
+.chip .plus{position:absolute;right:16px;top:-16px;font:600 13px/1 var(--sans),system-ui,sans-serif;color:var(--c);opacity:0;pointer-events:none}
 .chip.bump .plus{animation:plus 1s ease-out forwards}
 @keyframes chipBump{0%{scale:1}30%{scale:1.16}100%{scale:1}}
 @keyframes roll{from{translate:0 0}to{translate:0 -30px}}
@@ -330,7 +330,7 @@ body[data-screen=arena] .bar{display:none}
 @keyframes boom{0%{filter:brightness(4) saturate(0)}}
 
 /* effects */
-.half>.cdn{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(110px,34vw,190px)/1 "Instrument Serif",Georgia,serif;color:#fff;pointer-events:none;z-index:3;opacity:0;text-shadow:0 10px 40px rgba(0,0,0,.3)}
+.half>.cdn{position:absolute;inset:0;display:grid;place-items:center;font:600 clamp(110px,34vw,190px)/1 var(--display);color:#fff;pointer-events:none;z-index:3;opacity:0;text-shadow:0 10px 40px rgba(0,0,0,.3)}
 .half>.cdn.on{animation:cdn .65s ease-out forwards}
 @keyframes cdn{0%{opacity:0;scale:1.7}22%{opacity:1;scale:1}78%{opacity:1}100%{opacity:0;scale:.85}}
 .half>.rip{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:2px solid rgba(255,255,255,.75);pointer-events:none;z-index:4;animation:rip .5s ease-out forwards}
@@ -340,7 +340,7 @@ body[data-screen=arena] .bar{display:none}
 @keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 170px)) rotate(var(--r));opacity:0}}
 
 /* new games */
-.word{font:400 clamp(52px,16vw,86px)/1 "Instrument Serif",Georgia,serif}
+.word{font:600 clamp(52px,16vw,86px)/1 var(--display)}
 .ops.sw button{min-height:62px;border-radius:18px}
 .ops.sw button.ok{outline:4px solid #fff}
 .pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,calc(50dvh - 150px));aspect-ratio:1}
@@ -355,7 +355,7 @@ body[data-screen=arena] .bar{display:none}
 @keyframes wob{50%{scale:.9 1.08;rotate:-6deg}}
 .spark{transform-box:fill-box;transform-origin:center;animation:spark .22s ease-in-out infinite alternate}
 @keyframes spark{from{scale:.6;fill:#ffd23f}to{scale:1.4;fill:#ff6b2e}}
-.safe{font:400 34px/1.1 "Instrument Serif",Georgia,serif;opacity:.75}
+.safe{font:600 34px/1.1 var(--display);opacity:.75}
 .arrow{width:min(38vw,150px);aspect-ratio:1;color:#fff;transform:rotate(var(--r,0deg));animation:arrIn .25s cubic-bezier(.2,1.5,.4,1)}
 .arrow svg{width:100%;height:100%}
 .arrow.wait{opacity:0;animation:none}
@@ -383,8 +383,13 @@ body[data-screen=arena] .bar{display:none}
 @media (prefers-reduced-motion:reduce){.half::before{animation:none}}
 .drop.bad svg{filter:drop-shadow(0 0 8px rgba(255,80,60,.9))}
 /* quit */
-.ax{position:absolute;left:12px;top:50%;translate:0 -50%;z-index:8;display:flex;align-items:center;gap:6px;height:40px;min-height:0;padding:0 11px;border:0;border-radius:99px;background:rgba(0,0,0,.4);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:600 14px/1 "Inter Tight",system-ui,sans-serif;touch-action:manipulation;transition:background .2s}
+.ax{position:absolute;left:12px;top:50%;translate:0 -50%;z-index:8;display:flex;align-items:center;gap:6px;height:40px;min-height:0;padding:0 11px;border:0;border-radius:99px;background:rgba(0,0,0,.4);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:600 14px/1 var(--sans),system-ui,sans-serif;touch-action:manipulation;transition:background .2s}
 .ax svg{width:18px;height:18px;flex:none}
 .ax span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .25s ease}
 .ax.arm{background:#fff;color:#141414}
 .ax.arm span{max-width:60px}
+
+/* Modern display type: tight tracking on every headline, number and prompt */
+.brand,h1,h2,.card .q,.card .h,.art b,.emb span,.sticker b,.ticket .tt,.k-right .ans,.k-wrong .ans,.forfeit p,.pl-card .sc,.mode b,.top b,.half .an,.clock,.bigtxt,.chip .num,.half>.cdn,.word,.safe{letter-spacing:-.035em;font-feature-settings:"ss01","cv11"}
+h1{letter-spacing:-.055em}
+.clock,.chip .num,.pl-card .sc,.half>.cdn{font-feature-settings:"tnum"}
