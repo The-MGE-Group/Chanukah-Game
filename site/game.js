@@ -1,4 +1,4 @@
-/* Unsealed Duels: play a split-screen mini game, the winner tears open a prize pack. */
+/* Unsealed Duels: sets of best of three split-screen mini games. Whoever takes the set opens their next gift. */
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -23,10 +23,10 @@ function home() {
   $("#n1").value = S.names[0]; $("#n2").value = S.names[1];
   const m = S.match, r = $("#resume"), live = !!(m && m.n > 0);
   r.hidden = !live;
-  r.textContent = live ? `Continue round ${m.n + 1}` : "";
+  r.textContent = live ? `Continue set ${m.sn || 1}` : "";
   $("#start").textContent = live ? "New game" : "Start";
   $("#start").classList.toggle("pri", !live);
-  $("#tag").textContent = live ? "Game in progress" : "Two players, one phone. Win the round, open the prize.";
+  $("#tag").textContent = live ? "Game in progress" : "Two players, one phone. Best of three, win the set, open a gift.";
   $("#tag").classList.toggle("live", live);
   [$("#s1"), $("#s2")].forEach((el, q) => { el.textContent = live ? m.wins[q] : ""; el.classList.toggle("lead", live && m.wins[q] > m.wins[1 - q]); });
   document.querySelector(".versus").classList.toggle("live", live);
@@ -36,7 +36,7 @@ function home() {
 $("#n1").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#n2").focus(); } });
 $("#n2").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); ($("#resume").hidden ? $("#start") : $("#resume")).click(); } });
 $("#resume").addEventListener("click", () => {
-  Object.assign(DU, S.match); DU.last = -1; if (!DU.gt) DU.gt = rollGifts(); DU.n = DU.wins[0] + DU.wins[1]; Snd.tap(); next();
+  Object.assign(DU, { sn: 1, sw: [0, 0] }, S.match); DU.last = -1; DU.n = Math.max(0, DU.n - 1); Snd.tap(); next();
 });
 $("#start").addEventListener("click", () => {
   const a = $("#n1").value.trim(), b = $("#n2").value.trim();
@@ -55,20 +55,20 @@ $("#reset").addEventListener("click", () => {
   }
   clearTimeout(b._t);
   S.match = null; S.total = [0, 0]; save();
-  Object.assign(DU, { n: 0, wins: [0, 0], prizes: [], last: -1 });
+  Object.assign(DU, { n: 0, sn: 1, sw: [0, 0], wins: [0, 0], prizes: [], last: -1 });
   Snd.whoosh(); hap("heavy"); home();
 });
 $("#e-home").addEventListener("click", home);
 
 /* ---------- duels ---------- */
-const DU = { n: 0, wins: [0, 0], prizes: [], g: null, last: -1, gt: {}, hist: [], hi: 0 };
-/* each gift gets its own random landing round, rolled fresh every match */
-const rollGifts = () => Object.fromEntries((window.GIFTS || []).map(g => [g.id, g.from + Math.floor(Math.random() * (g.to - g.from + 1))]));
-function start() { DU.n = 0; DU.wins = [0, 0]; DU.prizes = []; DU.last = -1; DU.gt = rollGifts(); next(); }
+/* n: games played, sn: set number, sw: games won in this set, wins: sets won */
+const DU = { n: 0, sn: 1, sw: [0, 0], wins: [0, 0], prizes: [], g: null, last: -1, hist: [], hi: 0 };
+function start() { Object.assign(DU, { n: 0, sn: 1, sw: [0, 0], wins: [0, 0], prizes: [], last: -1 }); next(); }
 /* the match survives reloads and app switches */
-function keep() { S.match = { n: DU.n, wins: DU.wins.slice(), prizes: DU.prizes.slice(), gt: DU.gt }; save(); }
+function keep() { S.match = { n: DU.n, sn: DU.sn, sw: DU.sw.slice(), wins: DU.wins.slice(), prizes: DU.prizes.slice() }; save(); }
+/* the chips show games won in the current set (first to 2) */
 function scoreboard() {
-  const w = DU.wins, p = DU.last, lead = w[0] === w[1] ? -1 : (w[0] > w[1] ? 0 : 1);
+  const w = DU.sw, p = DU.last, lead = w[0] === w[1] ? -1 : (w[0] > w[1] ? 0 : 1);
   const chip = q => {
     const roll = q === p ? `<span class="roll"><b>${w[q] - 1}</b><b>${w[q]}</b></span>` : `<span class="roll"><b>${w[q]}</b></span>`;
     return `<span class="chip c${q}${q === lead && q !== p ? " lead" : ""}"><i></i><span class="nm">${esc(name(q))}</span><span class="num">${roll}</span><span class="plus">+1</span></span>`;
@@ -90,7 +90,7 @@ function draw() {
 function next() {
   DU.n++; DU.hist = [draw()]; DU.hi = 0;
   show("duel");
-  $("#d-n").textContent = `Round ${DU.n}`;
+  $("#d-n").textContent = `Set ${DU.sn} · Game ${DU.sw[0] + DU.sw[1] + 1}`;
   scoreboard(); keep();
   const slot = $("#d-slot"); slot.className = "slot"; slot.dataset.open = "1";
   gameCard();
@@ -219,39 +219,30 @@ function arena(kind, done) {
   Games.run[kind](c);
 }
 
-/* ---------- prize ---------- */
+/* ---------- sets ---------- */
+/* a game win counts toward the set; two wins take it (so 2-0 skips the third game) and open the winner's next gift */
 function won(p) {
-  DU.wins[p]++; DU.last = p; S.total[p]++;
-  const gift = (window.GIFTS || []).find(g => g.for === p && !S.gifts[g.id] && DU.n >= (DU.gt[g.id] || g.from));
-  if (gift) return giftPrize(p, gift);
-  const prize = Math.random() < 0.2 ? rnd(PRIZES.filter(x => x.r)) : rnd(PRIZES.filter(x => !x.r));
-  DU.prizes.push({ p, t: prize.t }); keep();
-  show("prize");
-  $("#p-name").textContent = `${name(p)} wins`;
-  $("#p-hint").textContent = "Tear it open";
-  $("#p-acts").innerHTML = `<button id="p-open">Open</button>`;
-  $("#p-open").onclick = () => seal && seal.open();
-  const slot = $("#p-slot"); slot.className = "slot"; slot.dataset.open = "";
-  slot.innerHTML = card(prize.r ? "k-wild" : "k-prize", prize.r ? "Rare prize" : "Prize", `<div><div class="h">${esc(prize.t)}</div></div>`, `<span>For ${esc(name(p))}</span><span>From ${esc(name(1 - p))}</span>`);
-  const cover = rnd(["pack", "scratch", "scratch", "peel", "peel"]);
-  const finish = () => {
-    if (prize.r) Snd.win();
-    $("#p-hint").textContent = "";
-    $("#p-acts").innerHTML = `<button class="pri full big" id="p-next">Next round</button><button class="full" id="p-end">Done</button>`;
-    $("#p-next").onclick = () => { Snd.tap(); next(); };
-    $("#p-end").onclick = end;
-  };
-  const inside = { pack: "1 prize inside", scratch: "1 scratch card inside", peel: "1 sticker card inside" }[cover];
-  /* scratch or sticker cards ride inside the pack already covered */
-  let inner = null;
-  if (cover !== "pack") inner = Seals[cover](slot.querySelector(".card"), prize.r ? "Rare" : "Prize", () => { slot.dataset.open = "1"; setTimeout(finish, 300); });
-  seal = Seals.sleeve(slot, "Prize", () => {
-    if (!inner) return setTimeout(finish, 300);
-    seal = inner; slot.dataset.open = "";
-    $("#p-hint").textContent = "";
-    $("#p-acts").innerHTML = `<button id="p-open">${cover === "scratch" ? "Scratch" : "Peel"}</button>`;
-    $("#p-open").onclick = () => seal && seal.open();
-  }, { pack: true, top: esc(name(p)), bottom: prize.r ? "Something rare inside" : inside });
+  DU.sw[p]++; DU.last = p;
+  if (DU.sw[p] < 2) { keep(); return next(); }
+  const score = DU.sw.slice();
+  DU.wins[p]++; S.total[p]++; DU.sn++; DU.sw = [0, 0]; DU.last = -1;
+  const gift = (window.GIFTS || []).find(g => g.for === p && !S.gifts[g.id]);
+  if (gift) return giftPrize(p, gift, score);
+  setWon(p, score);
+}
+const setActs = () => {
+  $("#p-acts").innerHTML = `<button class="pri full big" id="p-next">Next set</button><button class="full" id="p-end">Done</button>`;
+  $("#p-next").onclick = () => { Snd.tap(); next(); };
+  $("#p-end").onclick = end;
+};
+/* the winner has opened every gift already: just the set score */
+function setWon(p, score) {
+  keep(); show("prize"); Snd.win(); hap("heavy");
+  $("#p-name").textContent = `${name(p)} takes the set`;
+  const slot = $("#p-slot"); slot.className = "slot"; slot.dataset.open = "1";
+  slot.innerHTML = `<div class="setwon"><b>${score[p]}–${score[1 - p]}</b><span>Sets: ${esc(name(0))} ${DU.wins[0]} · ${esc(name(1))} ${DU.wins[1]}</span></div>`;
+  $("#p-hint").textContent = `No gifts left for ${name(p)}`;
+  setActs();
 }
 
 /* ---------- special gifts ---------- */
@@ -293,12 +284,12 @@ function giftCard(g, p) {
       <div class="f">${foot}</div></article>`;
 }
 
-function giftPrize(p, g) {
+function giftPrize(p, g, score) {
   const sb = g.kind === "starbucks", it = g.kind === "item" ? ITEMS[g.art] : null, st = !!it;
   S.gifts[g.id] = 1;
   DU.prizes.push({ p, t: fill(g.list || g.t, p).replace(/&amp;/g, "&").replace(/&#39;/g, "'") }); keep();
   show("prize");
-  $("#p-name").textContent = `${name(p)} wins`;
+  $("#p-name").textContent = `${name(p)} takes the set ${score[p]}–${score[1 - p]}`;
   $("#p-hint").textContent = sb || st ? "Tear it open" : "This one is special";
   $("#p-acts").innerHTML = `<button id="p-open">Open</button>`;
   $("#p-open").onclick = () => seal && seal.open();
@@ -311,9 +302,7 @@ function giftPrize(p, g) {
     const box = document.createElement("div"); box.className = "slot-conf"; slot.appendChild(box); confetti(box);
     setTimeout(() => box.remove(), 1800);
     $("#p-hint").textContent = sb ? "Enjoy" : st ? it.done : "Happy Hanukkah";
-    $("#p-acts").innerHTML = `<button class="pri full big" id="p-next">Next round</button><button class="full" id="p-end">Done</button>`;
-    $("#p-next").onclick = () => { Snd.tap(); next(); };
-    $("#p-end").onclick = end;
+    setActs();
   };
   const step = (verb, hint, s) => {
     seal = s; slot.dataset.open = "";
@@ -344,7 +333,7 @@ function end() {
   const sc = DU.wins;
   $("#e-title").textContent = sc[0] === sc[1] ? "Tie." : `${name(sc[0] > sc[1] ? 0 : 1)} wins the night.`;
   S.match = null; save();
-  $("#e-all").textContent = `All time: ${name(0)} ${S.total[0]} · ${name(1)} ${S.total[1]}`;
+  $("#e-all").textContent = `All time sets: ${name(0)} ${S.total[0]} · ${name(1)} ${S.total[1]}`;
   $("#e-board").innerHTML = [0, 1].map(p => `<div class="pl-card c${p}"><span class="nm">${esc(name(p))}</span><span class="sc">${sc[p]}</span></div>`).join("");
   $("#e-list").innerHTML = DU.prizes.map(x => `<li class="miss"><span class="qq">${esc(name(x.p))}</span><span class="aa">${esc(x.t)}</span></li>`).join("");
 }
