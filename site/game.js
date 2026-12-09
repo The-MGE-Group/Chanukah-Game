@@ -266,6 +266,26 @@ const menorah = cls => {
 };
 const fill = (t, p) => esc(t || "").replace(/\{from\}/g, esc(name(1 - p))).replace(/\{to\}/g, esc(name(p)));
 
+/* a quencher-style tumbler: lid, straw, handle, tapered body, cupholder base, the siren on the front */
+const tumbler = () => `<svg class="stn-cup" viewBox="0 0 150 230" aria-hidden="true">
+  <defs>
+    <linearGradient id="stn-steel" x1="0" x2="1"><stop offset="0" stop-color="#004d33"/><stop offset=".28" stop-color="#1f9a68"/><stop offset=".42" stop-color="#7fd1ad"/><stop offset=".55" stop-color="#14855a"/><stop offset="1" stop-color="#003b27"/></linearGradient>
+    <linearGradient id="stn-lid" x1="0" x2="1"><stop offset="0" stop-color="#cfd3d1"/><stop offset=".4" stop-color="#ffffff"/><stop offset="1" stop-color="#9da3a0"/></linearGradient>
+    <clipPath id="stn-body"><path d="M24 52h82l-9 112H33z"/></clipPath>
+  </defs>
+  <rect class="stn-straw" x="70" y="2" width="7" height="44" rx="3" transform="rotate(8 73 46)"/>
+  <path d="M104 70c30 0 34 8 34 34v34c0 22-6 28-30 28h-8" fill="none" stroke="url(#stn-steel)" stroke-width="11" stroke-linecap="round"/>
+  <path d="M104 70c30 0 34 8 34 34v34c0 22-6 28-30 28h-8" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-linecap="round" transform="translate(-2 -2)"/>
+  <path d="M24 52h82l-9 112H33z" fill="url(#stn-steel)"/>
+  <g clip-path="url(#stn-body)"><rect class="stn-shine" x="-30" y="40" width="26" height="140" transform="skewX(-14)"/></g>
+  <path d="M33 164h64l-4 54c-.5 5-4 8-9 8H46c-5 0-8.5-3-9-8z" fill="url(#stn-steel)"/>
+  <path d="M33 164h64" stroke="rgba(0,0,0,.25)" stroke-width="2"/>
+  <rect x="20" y="40" width="90" height="15" rx="5" fill="url(#stn-lid)"/>
+  <rect x="26" y="33" width="78" height="9" rx="4" fill="url(#stn-lid)"/>
+  <circle cx="65" cy="106" r="22" fill="#fff"/>
+  <image href="starbucks-logo.png" x="45" y="86" width="40" height="40"/>
+</svg>`;
+
 function giftCard(g, p) {
   const foot = `<span>For ${esc(name(p))}</span><span>From ${esc(name(1 - p))}</span>`;
   if (g.kind === "starbucks") {
@@ -279,29 +299,39 @@ function giftCard(g, p) {
       <div class="f">${foot}</div>
     </article>`;
   }
+  if (g.kind === "stanley") {
+    const cup = g.img
+      ? `<img class="stn-photo" src="${esc(g.img)}" alt="Starbucks Stanley">`
+      : tumbler();
+    return `<article class="card k-sbux k-stanley">
+      <div class="sbx-head"><span class="sbx-wm">Starbucks</span><div class="h">${fill(g.t, p)}</div>${g.s ? `<p class="s">${fill(g.s, p)}</p>` : ""}</div>
+      <div class="stn-stage"><span class="stn-glow"></span>${cup}<span class="stn-shadow"></span></div>
+      <div class="f">${foot}</div>
+    </article>`;
+  }
   return `<article class="card k-hanukkah"><div class="t"><span>Happy Hanukkah</span></div>
       <div>${menorah("menorah")}<div class="h">${fill(g.t, p)}</div><p class="s">${fill(g.s, p)}</p></div>
       <div class="f">${foot}</div></article>`;
 }
 
 function giftPrize(p, g) {
-  const sb = g.kind === "starbucks";
+  const sb = g.kind === "starbucks", st = g.kind === "stanley";
   S.gifts[g.id] = 1;
   DU.prizes.push({ p, t: fill(g.list || g.t, p).replace(/&amp;/g, "&").replace(/&#39;/g, "'") }); keep();
   show("prize");
   $("#p-name").textContent = `${name(p)} wins`;
-  $("#p-hint").textContent = sb ? "Tear it open" : "This one is special";
+  $("#p-hint").textContent = sb || st ? "Tear it open" : "This one is special";
   $("#p-acts").innerHTML = `<button id="p-open">Open</button>`;
   $("#p-open").onclick = () => seal && seal.open();
   const slot = $("#p-slot"); slot.className = "slot"; slot.dataset.open = "";
   slot.innerHTML = giftCard(g, p);
   const card = slot.querySelector(".card");
   const done = () => {
-    slot.dataset.open = "1";
+    slot.dataset.open = "1"; card.classList.add("shown");
     Snd.win(); hap("heavy");
     const box = document.createElement("div"); box.className = "slot-conf"; slot.appendChild(box); confetti(box);
     setTimeout(() => box.remove(), 1800);
-    $("#p-hint").textContent = sb ? "Enjoy" : "Happy Hanukkah";
+    $("#p-hint").textContent = sb ? "Enjoy" : st ? "Cheers" : "Happy Hanukkah";
     $("#p-acts").innerHTML = `<button class="pri full big" id="p-next">Next round</button><button class="full" id="p-end">Done</button>`;
     $("#p-next").onclick = () => { Snd.tap(); next(); };
     $("#p-end").onclick = end;
@@ -317,14 +347,15 @@ function giftPrize(p, g) {
   const peeled = sb
     ? () => setTimeout(() => { slot.querySelector(".sbx-val .foil").style.pointerEvents = ""; step("Scratch", "Scratch the balance", scratch); }, 350)
     : () => setTimeout(done, 300);
-  const peel = Seals.peel(card, sb ? "Something good" : "Happy Hanukkah", peeled,
-    sb ? { cls: "sb-seal" } : { cls: "hk-seal", art: `<span class="hk-art">${menorah("mini")}</span>`, big: "Wait<br>for it…" });
+  const peel = Seals.peel(card, sb || st ? "Something good" : "Happy Hanukkah", peeled,
+    sb || st ? { cls: "sb-seal" } : { cls: "hk-seal", art: `<span class="hk-art">${menorah("mini")}</span>`, big: "Wait<br>for it…" });
   if (sb) {
     scratch = Seals.scratch(card.querySelector(".sbx-val"), "Scratch to reveal", () => setTimeout(done, 300));
     slot.querySelector(".sbx-val .foil").style.pointerEvents = "none";
   }
-  seal = Seals.sleeve(slot, sb ? "Prize" : "Hanukkah", () => step("Peel", sb ? "Peel it back" : "Peel it back", peel),
+  seal = Seals.sleeve(slot, sb ? "Prize" : st ? "Starbucks" : "Hanukkah", () => step("Peel", "Peel it back", peel),
     sb ? { pack: true, top: esc(name(p)), bottom: "Something special inside" }
+    : st ? { pack: true, cls: "pk-stanley", emb: `<img class="emb-sb" src="starbucks-logo.png" alt="">`, top: esc(name(p)), bottom: "Something to sip on" }
        : { pack: true, cls: "pk-hanukkah", emb: menorah("emb-m"), top: esc(name(p)), bottom: "Your Hanukkah gift" });
 }
 
