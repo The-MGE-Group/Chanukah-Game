@@ -174,7 +174,7 @@ const Seals = (() => {
     const stripPoly = P([...teeth(0, 1), ...jag.slice().reverse().map(([x, j]) => [x, B + j])]);
     const pouchPoly = P([...jag.map(([x, j]) => [x, pad + j]), ...teeth(ph, -1).reverse()]);
     const art = opt.pack
-      ? `<div class="art"><span class="pl">${opt.top || ""}</span><span class="emb" aria-hidden="true"><span>${opt.emb || "U"}</span></span><b>${label}</b><span class="pl">${opt.bottom || ""}</span></div><div class="band" aria-hidden="true"></div>`
+      ? `${opt.deco || ""}<div class="art"><span class="pl">${opt.top || ""}</span><span class="emb" aria-hidden="true"><span>${opt.emb || "U"}</span></span><b>${label}</b><span class="pl">${opt.bottom || ""}</span></div><div class="band" aria-hidden="true"></div>`
       : `<div class="art"><span class="pl">${opt.top || "Sealed"}</span><b>${label}</b><span class="pl">${opt.bottom || "Tear across the top"}</span></div>`;
     const ov = document.createElement("div");
     ov.className = "seal sleeve" + (opt.pack ? " is-pack" : "") + (opt.cls ? " " + opt.cls : "");
