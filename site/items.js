@@ -2,7 +2,7 @@
    flat colour only (no gradients), one flat shade on the right and one light stripe on the left,
    a soft tinted circle behind, a ground shadow, a slight playful tilt and three little sparkles.
    The pack and sticker never name or show the brand (that's the reveal); only its colours and a hint.
-   Each item: card colours, the small brand line, the pack, and art() returning the drawing's inner SVG
+   Each item: card colours, the small brand line (or mark: a full logo lockup in its place), the pack, and art() returning the drawing's inner SVG
    on a 200 x 200 canvas. Use one in cards.js with kind: "item", art: "<key>". */
 (() => {
   const spark = (x, y, s) => `<path class="it-sp" transform="translate(${x} ${y}) scale(${s})" d="M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z"/>`;
@@ -72,6 +72,12 @@
   const bolt = `<svg viewBox="0 0 24 24"><path fill="#fff" d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>`;
   const dots = `<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5" fill="#fff"/><circle cx="17" cy="11" r="4" fill="#fff"/><circle cx="11" cy="18" r="4" fill="#fff"/></svg>`;
   const siren = `<img src="starbucks-logo.png" alt="">`;
+  /* Reese's Pieces lockup for the card header: yellow script with a dark outline, "pieces" on candy dots */
+  const rpDot = (x, ch, bg, fg) => `<circle cx="${x}" cy="45" r="8.5" fill="${bg}" stroke="#3b1a0f" stroke-width="1.6"/><text x="${x}" y="49.4" text-anchor="middle" font-size="12.5" font-weight="700" fill="${fg}">${ch}</text>`;
+  const rpMark = `<svg class="it-mark" viewBox="0 0 150 56" role="img" aria-label="Reese's Pieces">
+    <text x="75" y="30" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" font-size="34" fill="#f4d23c" stroke="#3b1a0f" stroke-width="5" paint-order="stroke" stroke-linejoin="round" textLength="128" lengthAdjust="spacingAndGlyphs">Reese's</text>
+    ${rpDot(37, "p", "#f4d23c", "#3b1a0f")}${rpDot(55, "i", "#f39a1e", "#3b1a0f")}${rpDot(73, "e", "#3b1a0f", "#f4d23c")}${rpDot(91, "c", "#f4d23c", "#3b1a0f")}${rpDot(109, "e", "#f39a1e", "#3b1a0f")}${rpDot(127, "s", "#3b1a0f", "#f4d23c")}
+  </svg>`;
   /* the pack never names the gift: just its colours, a sparkle, and a hint */
   const gem = `<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2C13 8 16 11 22 12C16 13 13 16 12 22C11 16 8 13 2 12C8 11 11 8 12 2Z"/></svg>`;
 
@@ -81,7 +87,7 @@
       pack: "Surprise", bottom: "Something to sip on", done: "Cheers" },
     cable: { cls: "it-cable", brand: "USB-C to USB-C", logo: bolt, wm: bolt, art: cable,
       pack: "Surprise", bottom: "Something useful", done: "Plug in" },
-    reeses: { cls: "it-reeses", brand: "Reese's Pieces", logo: dots, wm: dots, art: reeses,
+    reeses: { cls: "it-reeses", brand: "Reese's Pieces", mark: rpMark, logo: dots, wm: dots, art: reeses,
       pack: "Surprise", bottom: "Something sweet", done: "Enjoy" }
   };
 })();

@@ -514,6 +514,10 @@ svg .cd{fill:#f5efe0}svg .fl{fill:#ffc94a}svg .br{stroke:#e8c46a}
 .it-head>*{position:relative}
 .it-head>.it-wmk{position:absolute;right:-16cqw;top:-14cqw;width:64cqw;aspect-ratio:1;opacity:.1;pointer-events:none}
 .it-wmk img,.it-wmk svg{display:block;width:100%;height:100%;filter:grayscale(1) brightness(2.2)}
+.it-brand.is-mark{margin:-1cqw 0 3cqw;text-transform:none;letter-spacing:0}
+.it-mark{display:block;width:40cqw;height:auto;overflow:visible}
+.it-mark text{font-family:var(--display)}
+.it-mark text[font-style]{font-family:Georgia,"Times New Roman",serif}
 .it-brand{display:flex;align-items:center;gap:2.6cqw;font:700 4.4cqw/1 var(--display);letter-spacing:.24em;text-transform:uppercase;opacity:.95;margin-bottom:4cqw}
 .it-logo{flex:none;width:9cqw;height:9cqw;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}
 .it-logo img{width:100%;height:100%;display:block}

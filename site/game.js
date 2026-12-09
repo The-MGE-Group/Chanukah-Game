@@ -283,7 +283,7 @@ function giftCard(g, p) {
     const it = ITEMS[g.art];
     const art = g.img ? `<img class="it-photo" src="${esc(g.img)}" alt="">` : it.art();
     return `<article class="card k-item ${it.cls}">
-      <div class="it-head"><span class="it-wmk" aria-hidden="true">${it.wm}</span><span class="it-brand"><span class="it-logo">${it.logo}</span>${esc(it.brand)}</span><div class="h">${fill(g.t, p)}</div></div>
+      <div class="it-head"><span class="it-wmk" aria-hidden="true">${it.wm}</span>${it.mark ? `<span class="it-brand is-mark">${it.mark}</span>` : `<span class="it-brand"><span class="it-logo">${it.logo}</span>${esc(it.brand)}</span>`}<div class="h">${fill(g.t, p)}</div></div>
       <div class="it-stage">${art}</div>
       <div class="f">${foot}</div>
     </article>`;
