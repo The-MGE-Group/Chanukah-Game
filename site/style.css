@@ -570,3 +570,7 @@ svg .cd{fill:#f5efe0}svg .fl{fill:#ffc94a}svg .br{stroke:#e8c46a}
 #d-slot .card{transition:transform .35s cubic-bezier(.2,.9,.3,1),opacity .3s ease;touch-action:none;cursor:grab}
 #d-slot .card .f{font-weight:500}
 #d-slot .sw-l.off{opacity:0}
+
+/* reset score */
+.go .reset{justify-self:center;min-height:44px;border:0;background:none;color:var(--mute);font-size:14px;padding:0 16px;transition:color .2s,background .2s}
+.go .reset.arm{background:#e5432b;color:#fff}

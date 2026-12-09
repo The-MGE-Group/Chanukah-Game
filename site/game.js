@@ -30,6 +30,7 @@ function home() {
   $("#tag").classList.toggle("live", live);
   [$("#s1"), $("#s2")].forEach((el, q) => { el.textContent = live ? m.wins[q] : ""; el.classList.toggle("lead", live && m.wins[q] > m.wins[1 - q]); });
   document.querySelector(".versus").classList.toggle("live", live);
+  const rs = $("#reset"); rs.hidden = !(live || S.total[0] || S.total[1]); rs.classList.remove("arm"); rs.textContent = "Reset score";
   show("home");
 }
 $("#n1").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#n2").focus(); } });
@@ -44,6 +45,19 @@ $("#start").addEventListener("click", () => {
   S.names = [a, b]; save(); Snd.tap(); start();
 });
 $("#home").addEventListener("click", home);
+/* reset: tap once to arm, again to wipe the current game, its prizes and the all-time score. Gifts are kept. */
+$("#reset").addEventListener("click", () => {
+  const b = $("#reset");
+  if (!b.classList.contains("arm")) {
+    b.classList.add("arm"); b.textContent = "Tap again to reset the score"; Snd.tap();
+    clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("arm"); b.textContent = "Reset score"; }, 3000);
+    return;
+  }
+  clearTimeout(b._t);
+  S.match = null; S.total = [0, 0]; save();
+  Object.assign(DU, { n: 0, wins: [0, 0], prizes: [], last: -1 });
+  Snd.whoosh(); hap("heavy"); home();
+});
 $("#e-home").addEventListener("click", home);
 
 /* ---------- duels ---------- */
