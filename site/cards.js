@@ -29,5 +29,5 @@ window.GIFTS = [
   { id: "starbucks-1b", for: 1, from: 2, to: 4, kind: "starbucks", amount: 10, img: "",
     t: "A gift for you", list: "$10 Starbucks gift card from {from}" },
   { id: "stanley-1", for: 1, from: 9, to: 11, kind: "stanley", img: "",
-    t: "Sip on this.", s: "{from} got you a Starbucks Stanley.", list: "Starbucks Stanley from {from}" }
+    t: "Sip on this.", list: "Starbucks Stanley from {from}" }
 ];
