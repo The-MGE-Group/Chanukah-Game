@@ -505,34 +505,46 @@ svg .cd{fill:#f5efe0}svg .fl{fill:#ffc94a}svg .br{stroke:#e8c46a}
 .k-sbux .f{color:#1e3932;opacity:.7}
 .sb-seal .sticker{background:linear-gradient(160deg,#1e3932,#14281f 60%,#1e3932);color:#f2f0eb}
 
-/* Starbucks Stanley: same carrier, the tumbler stands on the cream half and rises out when shown */
-.k-stanley{background:#f2f0eb}
-.stn-stage{position:relative;flex:1;min-height:0;display:grid;place-items:end center;margin-top:2cqw}
-.stn-cup,.stn-photo{position:relative;z-index:1;display:block;height:min(100%,80cqw);max-width:100%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.28));transform:translateY(8%) scale(.92);transition:transform .9s cubic-bezier(.2,1.4,.4,1)}
-.stn-photo{object-fit:contain;border-radius:12px}
-
-.stn-wmk{position:absolute;right:-16cqw;top:-14cqw;width:66cqw;opacity:.11;pointer-events:none;filter:grayscale(1) brightness(2.2)}
-.k-stanley .sbx-head{position:relative;overflow:hidden;margin:-6cqw -7cqw 0;padding:6cqw 7cqw 7cqw;background:#1e3932}
-.k-stanley .sbx-head>*{position:relative}
-.k-stanley .sbx-head>.stn-wmk{position:absolute}
-.k-stanley .sbx-wm{display:flex;align-items:center;gap:2.6cqw}
-.stn-logo{width:9cqw;height:9cqw;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
-.shown .stn-cup,.shown .stn-photo{transform:none}
-.stn-shine{fill:rgba(255,255,255,.35)}
-.shown .stn-shine{animation:stnshine 1.4s .5s ease-out both}
-@keyframes stnshine{from{transform:skewX(-14deg) translateX(0)}to{transform:skewX(-14deg) translateX(190px)}}
-.stn-shadow{position:absolute;bottom:0;left:50%;width:46%;height:5cqw;margin-left:-23%;border-radius:50%;background:radial-gradient(closest-side,rgba(30,57,50,.35),transparent)}
-.stn-glow{position:absolute;left:50%;top:50%;width:80%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,112,74,.22),transparent);opacity:0;transition:opacity 1s .3s}
-.shown .stn-glow{opacity:1}
-/* Starbucks pack: house green foil, white siren emblem */
-.pk-stanley .foilbg{background:linear-gradient(135deg,#1e3932,#00704a 30%,#14281f 55%,#1a8a5a 75%,#1e3932);color:#f2f0eb}
-.pk-stanley .art{border-color:rgba(242,240,235,.35)}
-.pk-stanley .art b{font:600 13cqw/1 Georgia,"Iowan Old Style",serif;letter-spacing:-.01em}
-.pk-stanley .band{background:linear-gradient(90deg,#d4e9e2,#fff,#7fd1ad,#fff,#d4e9e2) calc(var(--mx) * 2) 0/200% 100%}
-.pk-stanley .emb{width:30cqw;height:30cqw}
-.pk-stanley .emb::before{background:conic-gradient(#d4e9e2,#fff,#7fd1ad,#fff,#d4e9e2)}
-.pk-stanley .emb span{margin:3px;background:#fff;overflow:hidden}
-.emb-sb{width:100%;height:100%;display:block;border-radius:50%}
+/* gift items (items.js): coloured header with the brand line and a faint watermark, the flat drawing below */
+.it-mug{--hd:#1e3932;--hd2:#00704a;--hd3:#14281f;--hd4:#1a8a5a;--acc:#d4e9e2;--sp:#00a862}
+.it-cable{--hd:#1c2540;--hd2:#34508f;--hd3:#121a30;--hd4:#4a68b0;--acc:#dfe7fb;--sp:#5b7fe0}
+.it-reeses{--hd:#4b2a1a;--hd2:#e8650f;--hd3:#3a1f12;--hd4:#f58a2c;--acc:#ffd200;--sp:#f47b20}
+.k-item{background:#f6f3ee;color:#2a2622;padding:6cqw 7cqw;gap:0}
+.it-head{position:relative;overflow:hidden;margin:-6cqw -7cqw 0;padding:6cqw 7cqw 7cqw;background:var(--hd);color:#fff}
+.it-head>*{position:relative}
+.it-head>.it-wmk{position:absolute;right:-16cqw;top:-14cqw;width:64cqw;aspect-ratio:1;opacity:.1;pointer-events:none}
+.it-wmk img,.it-wmk svg{display:block;width:100%;height:100%;filter:grayscale(1) brightness(2.2)}
+.it-brand{display:flex;align-items:center;gap:2.6cqw;font:700 4.4cqw/1 var(--display);letter-spacing:.24em;text-transform:uppercase;opacity:.95;margin-bottom:4cqw}
+.it-logo{flex:none;width:9cqw;height:9cqw;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}
+.it-logo img{width:100%;height:100%;display:block}
+.it-logo svg{width:62%;height:62%;display:block}
+.it-logo svg *{fill:var(--hd)}
+.it-reeses .it-logo{background:var(--acc)}
+.k-item .h{font:600 11cqw/1.02 Georgia,"Iowan Old Style","Times New Roman",serif;letter-spacing:-.01em}
+.it-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center}
+.it-art,.it-photo{display:block;height:min(100%,86cqw);max-width:100%;transform:translateY(6%) scale(.9);transition:transform .9s cubic-bezier(.2,1.4,.4,1)}
+.it-photo{object-fit:contain;border-radius:14px}
+.it-art text{font-family:var(--display)}
+.it-sp{fill:var(--sp);transform-box:fill-box;transform-origin:center;opacity:0}
+.shown .it-art,.shown .it-photo{transform:none}
+.shown .it-sp{animation:itsp 2.4s .4s ease-in-out infinite both}
+.shown .it-sp:nth-of-type(2){animation-delay:.9s}.shown .it-sp:nth-of-type(3){animation-delay:1.4s}
+@keyframes itsp{0%,100%{opacity:.25;scale:.7}50%{opacity:1;scale:1.15}}
+.k-item .f{color:#2a2622;opacity:.65}
+.it-seal .sticker{background:linear-gradient(160deg,var(--hd),var(--hd3) 60%,var(--hd));color:#f6f3ee}
+/* item packs: the item's colours in foil, its logo as the emblem */
+.pk-item .foilbg{background:linear-gradient(135deg,var(--hd),var(--hd2) 30%,var(--hd3) 55%,var(--hd4) 75%,var(--hd));color:#f6f3ee}
+.pk-item .art{border-color:rgba(246,243,238,.35)}
+.pk-item .art b{font:600 13cqw/1 Georgia,"Iowan Old Style",serif;letter-spacing:-.01em}
+.pk-item .band{background:linear-gradient(90deg,var(--acc),#fff,var(--hd4),#fff,var(--acc)) calc(var(--mx) * 2) 0/200% 100%}
+.pk-item .emb{width:30cqw;height:auto;aspect-ratio:1}
+.pk-item .emb::before{background:conic-gradient(var(--acc),#fff,var(--hd4),#fff,var(--acc))}
+.pk-item .emb span{margin:3px;background:#fff;overflow:hidden}
+.it-emb{display:grid;place-items:center;width:100%;height:100%;font-style:normal}
+.it-emb img{width:100%;height:100%;display:block;border-radius:50%}
+.it-emb svg{width:58%;height:58%}
+.it-emb svg *{fill:var(--hd)}
+.it-reeses .emb span{background:var(--acc)}
 
 /* confetti over the prize card */
 .slot-conf{position:absolute;inset:0;pointer-events:none;z-index:6}
