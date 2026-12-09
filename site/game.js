@@ -6,8 +6,9 @@ const rnd = a => a[Math.floor(Math.random() * a.length)];
 let seal = null;
 
 const KEY = "unsealed.v3";
-let S = { names: ["", ""], played: [], match: null, total: [0, 0] };
+let S = { names: ["", ""], played: [], match: null, total: [0, 0], gifts: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.names)) S = Object.assign(S, s); } catch (e) {}
+if (/[?&]resetgifts\b/.test(location.search)) { S.gifts = {}; history.replaceState(null, "", location.pathname); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const name = p => S.names[p];
 
@@ -34,22 +35,24 @@ function home() {
 $("#n1").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#n2").focus(); } });
 $("#n2").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); ($("#resume").hidden ? $("#start") : $("#resume")).click(); } });
 $("#resume").addEventListener("click", () => {
-  Object.assign(DU, S.match); DU.last = -1; DU.n = DU.wins[0] + DU.wins[1]; Snd.tap(); next();
+  Object.assign(DU, S.match); DU.last = -1; if (!DU.gt) DU.gt = rollGifts(); DU.n = DU.wins[0] + DU.wins[1]; Snd.tap(); next();
 });
 $("#start").addEventListener("click", () => {
   const a = $("#n1").value.trim(), b = $("#n2").value.trim();
   if (!a) return $("#n1").focus(); if (!b) return $("#n2").focus();
-  if (a !== S.names[0] || b !== S.names[1]) S.total = [0, 0];
+  if (a !== S.names[0] || b !== S.names[1]) { S.total = [0, 0]; S.gifts = {}; }
   S.names = [a, b]; save(); Snd.tap(); start();
 });
 $("#home").addEventListener("click", home);
 $("#e-home").addEventListener("click", home);
 
 /* ---------- duels ---------- */
-const DU = { n: 0, wins: [0, 0], prizes: [], g: null, last: -1 };
-function start() { DU.n = 0; DU.wins = [0, 0]; DU.prizes = []; DU.last = -1; next(); }
+const DU = { n: 0, wins: [0, 0], prizes: [], g: null, last: -1, gt: {} };
+/* each gift gets its own random landing round, rolled fresh every match */
+const rollGifts = () => Object.fromEntries((window.GIFTS || []).map(g => [g.id, g.from + Math.floor(Math.random() * (g.to - g.from + 1))]));
+function start() { DU.n = 0; DU.wins = [0, 0]; DU.prizes = []; DU.last = -1; DU.gt = rollGifts(); next(); }
 /* the match survives reloads and app switches */
-function keep() { S.match = { n: DU.n, wins: DU.wins.slice(), prizes: DU.prizes.slice() }; save(); }
+function keep() { S.match = { n: DU.n, wins: DU.wins.slice(), prizes: DU.prizes.slice(), gt: DU.gt }; save(); }
 function scoreboard() {
   const w = DU.wins, p = DU.last, lead = w[0] === w[1] ? -1 : (w[0] > w[1] ? 0 : 1);
   const chip = q => {
@@ -164,6 +167,8 @@ function arena(kind, done) {
 /* ---------- prize ---------- */
 function won(p) {
   DU.wins[p]++; DU.last = p; S.total[p]++;
+  const gift = (window.GIFTS || []).find(g => g.for === p && !S.gifts[g.id] && DU.n >= (DU.gt[g.id] || g.from));
+  if (gift) return giftPrize(p, gift);
   const prize = Math.random() < 0.2 ? rnd(PRIZES.filter(x => x.r)) : rnd(PRIZES.filter(x => !x.r));
   DU.prizes.push({ p, t: prize.t }); keep();
   show("prize");
@@ -192,6 +197,65 @@ function won(p) {
     $("#p-acts").innerHTML = `<button id="p-open">${cover === "scratch" ? "Scratch" : "Peel"}</button>`;
     $("#p-open").onclick = () => seal && seal.open();
   }, { pack: true, top: esc(name(p)), bottom: prize.r ? "Something rare inside" : inside });
+}
+
+/* ---------- special gifts ---------- */
+const MENORAH = (() => {
+  let c = "";
+  for (let i = 0; i < 9; i++) {
+    const x = 8 + i * 13, mid = i === 4, top = mid ? 12 : 22;
+    c += `<rect x="${x - 2.6}" y="${top}" width="5.2" height="${(mid ? 30 : 22)}" rx="1.4" fill="#f5efe0"/>`
+      + `<path class="fl" style="animation-delay:${(i * 0.17).toFixed(2)}s" d="M${x} ${top - 11}c3.2 3.6 3.6 6.4 0 9c-3.6-2.6-3.2-5.4 0-9z" fill="#ffc94a"/>`;
+  }
+  return `<svg class="menorah" viewBox="0 0 120 78" aria-hidden="true">${c}<path d="M6 44h108" stroke="#e8c46a" stroke-width="4" stroke-linecap="round"/><path d="M60 44v26M46 72h28" stroke="#e8c46a" stroke-width="4" stroke-linecap="round"/></svg>`;
+})();
+const STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.2 16.7H3.8z"/><path d="M12 21.5 3.8 7.3h16.4z"/></svg>';
+/* not the real logo: a plain cup mark, so the card reads as a gift card without copying the siren */
+const CUP = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff"/><circle cx="20" cy="20" r="16.5" fill="#00704a"/><path d="M12.5 15h15l-1.6 14.2a2 2 0 0 1-2 1.8h-7.8a2 2 0 0 1-2-1.8z" fill="#fff"/><path d="M11.5 12.5h17v2.5h-17z" fill="#fff"/><path d="M14 20.5h12" stroke="#00704a" stroke-width="2"/></svg>';
+
+function giftCard(g, p) {
+  const s = esc(g.s || "").replace(/\{from\}/g, esc(name(1 - p)));
+  const foot = `<span>For ${esc(name(p))}</span><span>From ${esc(name(1 - p))}</span>`;
+  if (g.kind === "starbucks") return `<article class="card k-sbux">
+      <div class="sbx-top"><span class="sbx-cup">${CUP}</span><span class="sbx-wm">Starbucks</span></div>
+      <div class="sbx-mid"><div class="h">${esc(g.t)}</div><p class="s">${s}</p></div>
+      <div class="sbx-val"><span class="amt">$${esc(g.amount)}</span><span class="lbl">Card value</span></div>
+      <div class="f">${foot}</div>
+    </article>`;
+  return `<article class="card k-hanukkah"><div class="t"><span>Happy Hanukkah</span></div>
+      <div>${MENORAH}<div class="h">${esc(g.t)}</div><p class="s">${s}</p></div>
+      <div class="f">${foot}</div></article>`;
+}
+
+function giftPrize(p, g) {
+  S.gifts[g.id] = 1;
+  DU.prizes.push({ p, t: g.list || g.t }); keep();
+  show("prize");
+  $("#p-name").textContent = `${name(p)} wins`;
+  $("#p-hint").textContent = "This one is special";
+  $("#p-acts").innerHTML = `<button id="p-open">Open</button>`;
+  $("#p-open").onclick = () => seal && seal.open();
+  const slot = $("#p-slot"); slot.className = "slot"; slot.dataset.open = "";
+  slot.innerHTML = giftCard(g, p);
+  const finish = () => {
+    Snd.win(); hap("heavy");
+    const box = document.createElement("div"); box.className = "slot-conf"; slot.appendChild(box); confetti(box);
+    setTimeout(() => box.remove(), 1800);
+    $("#p-hint").textContent = "Happy Hanukkah";
+    $("#p-acts").innerHTML = `<button class="pri full big" id="p-next">Next round</button><button class="full" id="p-end">Done</button>`;
+    $("#p-next").onclick = () => { Snd.tap(); next(); };
+    $("#p-end").onclick = end;
+  };
+  const verb = g.kind === "starbucks" ? "Scratch" : "Peel";
+  const inner = g.kind === "starbucks"
+    ? Seals.scratch(slot.querySelector(".sbx-val"), "Scratch to reveal", () => { slot.dataset.open = "1"; setTimeout(finish, 300); })
+    : Seals.peel(slot.querySelector(".card"), "Hanukkah", () => { slot.dataset.open = "1"; setTimeout(finish, 300); }, { cls: "hk-seal", art: `<span class="hk-star">${STAR}</span>`, big: "For<br>you." });
+  seal = Seals.sleeve(slot, "Gift", () => {
+    seal = inner; slot.dataset.open = "";
+    $("#p-hint").textContent = g.kind === "starbucks" ? "Scratch the value" : "Peel it back";
+    $("#p-acts").innerHTML = `<button id="p-open">${verb}</button>`;
+    $("#p-open").onclick = () => seal && seal.open();
+  }, { pack: true, cls: "pk-hanukkah", emb: STAR, top: esc(name(p)), bottom: "Your Hanukkah gift" });
 }
 
 /* ---------- end ---------- */

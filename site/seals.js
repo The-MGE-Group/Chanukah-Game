@@ -48,7 +48,7 @@ const Seals = (() => {
   }
 
   /* ---------- scratch ---------- */
-  function scratch(slot, label, onOpen) {
+  function scratch(slot, label, onOpen, opt = {}) {
     const cv = document.createElement("canvas");
     cv.className = "foil seal"; cv.setAttribute("aria-label", "Foil. Scratch it off.");
     slot.appendChild(cv);
@@ -61,10 +61,17 @@ const Seals = (() => {
     for (let k = 0; k < 2600; k++) { x.fillStyle = Math.random() < 0.5 ? "rgba(0,0,0,.05)" : "rgba(255,255,255,.5)"; x.fillRect(Math.random() * w, Math.random() * h, 1, 1); }
     x.strokeStyle = "rgba(0,0,0,.045)"; x.lineWidth = 1;
     for (let k = -h; k < w; k += 7) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + h, h); x.stroke(); }
-    x.strokeStyle = "rgba(0,0,0,.12)"; x.setLineDash([3, 4]); x.strokeRect(14, 14, w - 28, h - 28); x.setLineDash([]);
+    const m = h < 140 ? 7 : 14;
+    x.strokeStyle = "rgba(0,0,0,.12)"; x.setLineDash([3, 4]); x.strokeRect(m, m, w - 2 * m, h - 2 * m); x.setLineDash([]);
     x.fillStyle = "rgba(30,32,36,.55)"; x.textAlign = "center";
-    x.font = `600 ${Math.round(w * 0.13)}px "Inter Tight", system-ui, sans-serif`; x.fillText(label, w / 2, h / 2 - 4);
-    x.font = '500 13px "Inter Tight", sans-serif'; x.fillText("Scratch to reveal", w / 2, h / 2 + 24);
+    if (h < 140) {
+      /* small panel, like the value strip on a gift card: one line */
+      const fs = Math.round(Math.min(w * 0.09, h * 0.3));
+      x.font = `600 ${fs}px "Inter Tight", system-ui, sans-serif`; x.fillText(label, w / 2, h / 2 + fs * 0.36);
+    } else {
+      x.font = `600 ${Math.round(w * 0.13)}px "Inter Tight", system-ui, sans-serif`; x.fillText(label, w / 2, h / 2 - 4);
+      x.font = '500 13px "Inter Tight", sans-serif'; x.fillText("Scratch to reveal", w / 2, h / 2 + 24);
+    }
     let last = null, moves = 0, done = false;
     const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * w / r.width, y: (e.clientY - r.top) * h / r.height }; };
     function scrape(a, b) {
@@ -102,10 +109,10 @@ const Seals = (() => {
   }
 
   /* ---------- peel ---------- */
-  function peel(slot, label, onOpen) {
+  function peel(slot, label, onOpen, opt = {}) {
     const ov = document.createElement("div");
-    ov.className = "seal peel";
-    ov.innerHTML = `<div class="pw cover"><div class="sticker"><span class="sl">${label}</span><b>Peel<br>me.</b><span class="pe">From the corner<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 7l10 10m0-8v8H9"/></svg></span></div></div><div class="pf"><div class="pw flap"><div class="back"></div></div></div>`;
+    ov.className = "seal peel" + (opt.cls ? " " + opt.cls : "");
+    ov.innerHTML = `<div class="pw cover"><div class="sticker"><span class="sl">${label}</span>${opt.art || ""}<b>${opt.big || "Peel<br>me."}</b><span class="pe">From the corner<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 7l10 10m0-8v8H9"/></svg></span></div></div><div class="pf"><div class="pw flap"><div class="back"></div></div></div>`;
     slot.appendChild(ov);
     const cover = ov.querySelector(".cover"), pf = ov.querySelector(".pf"), flap = ov.querySelector(".flap"), back = ov.querySelector(".back");
     const w = slot.clientWidth, h = slot.clientHeight, diag = Math.hypot(w, h);
@@ -167,10 +174,10 @@ const Seals = (() => {
     const stripPoly = P([...teeth(0, 1), ...jag.slice().reverse().map(([x, j]) => [x, B + j])]);
     const pouchPoly = P([...jag.map(([x, j]) => [x, pad + j]), ...teeth(ph, -1).reverse()]);
     const art = opt.pack
-      ? `<div class="art"><span class="pl">${opt.top || ""}</span><span class="emb" aria-hidden="true"><span>U</span></span><b>${label}</b><span class="pl">${opt.bottom || ""}</span></div><div class="band" aria-hidden="true"></div>`
+      ? `<div class="art"><span class="pl">${opt.top || ""}</span><span class="emb" aria-hidden="true"><span>${opt.emb || "U"}</span></span><b>${label}</b><span class="pl">${opt.bottom || ""}</span></div><div class="band" aria-hidden="true"></div>`
       : `<div class="art"><span class="pl">${opt.top || "Sealed"}</span><b>${label}</b><span class="pl">${opt.bottom || "Tear across the top"}</span></div>`;
     const ov = document.createElement("div");
-    ov.className = "seal sleeve" + (opt.pack ? " is-pack" : "");
+    ov.className = "seal sleeve" + (opt.pack ? " is-pack" : "") + (opt.cls ? " " + opt.cls : "");
     ov.innerHTML = `<div class="pouch" style="top:${B - pad}px"><div class="sh foilbg" style="clip-path:${pouchPoly}">${C}${art}</div></div>`
       + `<div class="strip rest" style="height:${B + pad}px"><div class="sh foilbg" style="clip-path:${stripPoly}">${C}<span class="hint">Swipe to tear${ARROW}</span></div></div>`
       + `<div class="strip torn" style="height:${B + pad}px" aria-hidden="true"><div class="sh foilbg" style="clip-path:${stripPoly}">${C}</div></div>`;
