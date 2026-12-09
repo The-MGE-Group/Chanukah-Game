@@ -20,8 +20,20 @@ const Games = (() => {
     { k: "bomb", t: "Hot potato", d: "Tap the bomb 6 times to throw it over. Don't hold it when it blows.", c: ["#ff4d2e", "#e09a00"], fx: "stripes" },
     { k: "swipe", t: "Swipe", d: "Swipe the way the arrow points. Red means the other way. First to 5.", c: ["#00a598", "#ef4f82"], fx: "chev" },
     { k: "pour", t: "Pour", d: "Hold to pour. Let go at the line. Spill and you lose.", c: ["#0e6fd8", "#c9420b"], fx: "waves" },
-    { k: "catch", t: "Catch", d: "Tap the stars. Skip the bombs. Most in 15 seconds.", c: ["#0b1030", "#2c0f30"], fx: "stars" }
+    { k: "catch", t: "Catch", d: "Tap the stars. Skip the bombs. Most in 15 seconds.", c: ["#0b1030", "#2c0f30"], fx: "stars" },
+    { k: "dreidel", t: "Dreidel", d: "Spin it. Gimel +3, Hey +2, Nun nothing, Shin -1. First to 6.", c: ["#13245c", "#13245c"], fx: "stars" },
+    { k: "menorah", t: "Light the menorah", d: "Light the candles 1 to 8, in order. First to 2 menorahs.", c: ["#1b2a6b", "#3a1f5c"], fx: "glow" },
+    { k: "latke", t: "Latke flip", d: "Tap when the marker hits the gold. First to 4 flips.", c: ["#8a4b12", "#6b2f12"], fx: "dots" },
+    { k: "steady", t: "Steady hand", d: "Hold the circle and follow it. Slip off and you lose.", c: ["#0f3d3a", "#3d0f2e"], fx: "glow" },
+    { k: "circle", t: "Perfect circle", d: "Draw one circle. The roundest wins.", c: ["#1c3d5a", "#5a1c3d"], fx: "grid" },
+    { k: "balloon", t: "Balloon", d: "Pump it up, then stop. Biggest balloon wins. Pop and you lose.", c: ["#00a3c4", "#ff7a59"], fx: "waves" },
+    { k: "dodge", t: "Dodge", d: "Slide to dodge the blocks. Last one standing wins.", c: ["#17171d", "#17171d"], fx: "grid" },
+    { k: "tiles", t: "Tiles", d: "Tap the dark tile in the bottom row. First to 25.", c: ["#2b2b33", "#2b2b33"], fx: "dots" },
+    { k: "scramble", t: "Scramble", d: "Unscramble the word. First to 3.", c: ["#6c2bd9", "#d92b6c"], fx: "chev" },
+    { k: "hilo", t: "Higher or lower", d: "Call the next card. First to 5 right.", c: ["#0d5c3f", "#5c0d1f"], fx: "dots" }
   ];
+  /* finger position inside an element, in that player's own upright frame */
+  const loc = (p, e, el) => { const r = el.getBoundingClientRect(); let x = e.clientX - r.left, y = e.clientY - r.top; if (p === 1) { x = r.width - x; y = r.height - y; } return { x, y, w: r.width, h: r.height }; };
   const BOMB = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M40 17c4-7 11-8 14-3" stroke="#e8c48a" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="33" y="14" width="11" height="10" rx="2" transform="rotate(35 38 19)" fill="#3a3a3f"/><circle cx="28" cy="38" r="20" fill="#121214"/><circle cx="20" cy="30" r="6" fill="#fff" opacity=".22"/><circle class="spark" cx="55" cy="12" r="4.5" fill="#ffd23f"/></svg>';
   const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>';
 
@@ -358,6 +370,310 @@ const Games = (() => {
         const sec = () => { left--; show(); if (left <= 0) { if (s[0] !== s[1]) c.win(s[0] > s[1] ? 0 : 1, `${Math.max(...s)}. You win`); else { left = 3; c.after(1000, sec); } } else c.after(1000, sec); };
         c.after(1000, sec);
       });
+    },
+    dreidel(c) {
+      const F = [["נ", 0, "Nun"], ["ג", 3, "Gimel"], ["ה", 2, "Hey"], ["ש", -1, "Shin"]], N = 6, s = [0, 0], spin = [false, false];
+      const show = () => [0, 1].forEach(p => c.say(p, `${s[p]} / ${N}`));
+      [0, 1].forEach(p => { c.zone(p).innerHTML = `<button class="dreidel" aria-label="Spin"><span class="dl">ג</span></button><div class="tgt">Tap to spin</div>`; });
+      show();
+      c.countdown(() => [0, 1].forEach(p => {
+        const z = c.zone(p), b = z.querySelector(".dreidel"), l = b.querySelector(".dl"), t = z.querySelector(".tgt");
+        c.press(b, () => {
+          if (spin[p]) return; spin[p] = true; b.classList.add("spin"); Snd.whoosh(); hap("tick"); t.textContent = "Spinning";
+          let k = R(0, 3), d = 45;
+          const roll = () => {
+            l.textContent = F[k++ % 4][0]; d *= 1.2;
+            if (d < 280) { Snd.tick(false); c.after(d, roll); return; }
+            const f = F[R(0, 3)]; l.textContent = f[0]; b.classList.remove("spin"); spin[p] = false;
+            s[p] = Math.max(0, s[p] + f[1]); show();
+            t.textContent = f[1] > 0 ? `${f[2]}  +${f[1]}` : f[1] < 0 ? `${f[2]}  -1` : `${f[2]}  nothing`;
+            if (f[1] > 0) { Snd.chime(); hap(); } else Snd.buzz();
+            if (s[p] >= N) c.win(p, `${f[2]}. You win`);
+          };
+          roll();
+        });
+      }));
+    },
+    menorah(c) {
+      const sc = points(c, 2); let rid = 0;
+      function round() {
+        rid++; const r = rid, order = shuffle([1, 2, 3, 4, 5, 6, 7, 8]), nxt = [1, 1], lock = [false, false];
+        [0, 1].forEach(p => {
+          const z = c.zone(p); z.classList.remove("locked");
+          z.innerHTML = `<div class="tgt">Light 1 to 8</div><div class="candles">${order.map(n => `<button class="cdl" data-n="${n}" aria-label="Candle ${n}"><i class="flame"></i><b></b><span>${n}</span></button>`).join("")}</div>`;
+          z.querySelectorAll(".cdl").forEach(b => c.press(b, () => {
+            if (r !== rid || lock[p] || b.classList.contains("lit")) return;
+            if (+b.dataset.n === nxt[p]) {
+              b.classList.add("lit"); Snd.note(nxt[p] % 4); hap("tick"); nxt[p]++;
+              if (nxt[p] > 8) { rid++; if (!sc.add(p)) c.after(1000, round); }
+            } else { lock[p] = true; Snd.buzz(); z.classList.add("locked"); c.after(800, () => { if (r !== rid) return; lock[p] = false; z.classList.remove("locked"); }); }
+          }));
+        });
+      }
+      round();
+    },
+    latke(c) {
+      const sc = points(c, 4), st = [0, 1].map(() => ({ x: R(0, 100), v: 1, z: 0, w: 24, lock: false })); let last = 0;
+      [0, 1].forEach(p => { c.zone(p).innerHTML = `<div class="pan"><i class="latke"></i></div><div class="meter"><i class="gold"></i><b class="mk"></b></div><div class="tgt">Tap on the gold</div>`; });
+      const el = [0, 1].map(p => ({ g: c.zone(p).querySelector(".gold"), m: c.zone(p).querySelector(".mk"), l: c.zone(p).querySelector(".latke") }));
+      const place = p => { const s = st[p]; s.z = R(4, 96 - s.w); el[p].g.style.left = s.z + "%"; el[p].g.style.width = s.w + "%"; };
+      [0, 1].forEach(place);
+      function frame(t) {
+        if (!c.alive()) return;
+        const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+        st.forEach((s, p) => {
+          s.x += s.v * dt * (85 + sc.s[p] * 22);
+          if (s.x > 100) { s.x = 100; s.v = -1; } if (s.x < 0) { s.x = 0; s.v = 1; }
+          el[p].m.style.left = s.x + "%";
+        });
+        requestAnimationFrame(frame);
+      }
+      c.countdown(() => {
+        requestAnimationFrame(frame);
+        c.tapHalf(p => {
+          const s = st[p]; if (s.lock) return;
+          if (s.x >= s.z - 1 && s.x <= s.z + s.w + 1) {
+            const l = el[p].l; l.classList.remove("flip"); void l.offsetWidth; l.classList.add("flip");
+            s.w = Math.max(9, s.w - 4); place(p); sc.add(p);
+          } else {
+            s.lock = true; Snd.buzz(); c.zone(p).classList.add("locked");
+            c.after(650, () => { s.lock = false; c.zone(p).classList.remove("locked"); });
+          }
+        });
+      });
+    },
+    steady(c) {
+      const st = [0, 1].map(() => ({ hold: false, out: false, id: null, f: null }));
+      let phase = "ready", ph = 0, t0 = 0, last = 0, rad = 46;
+      const pos = { x: 0.5, y: 0.5 };
+      [0, 1].forEach(p => { c.zone(p).innerHTML = `<div class="track"><i class="dot"></i></div>`; c.say(p, "Put a finger on the circle"); });
+      const tr = [0, 1].map(p => c.zone(p).querySelector(".track")), dot = tr.map(t => t.querySelector(".dot"));
+      const place = () => dot.forEach(d => { d.style.left = pos.x * 100 + "%"; d.style.top = pos.y * 100 + "%"; d.style.width = d.style.height = rad * 2 + "px"; });
+      const near = (p, q) => Math.hypot(q.x - pos.x * q.w, q.y - pos.y * q.h) <= rad * 1.4;
+      place();
+      const out = p => {
+        if (st[p].out || !c.alive()) return; st[p].out = true; st[p].hold = false;
+        Snd.buzz(); hap("heavy"); c.say(p, "Slipped"); dot[p].classList.add("off");
+        c.win(1 - p, "Steady. You win");
+      };
+      function arm() {
+        if (phase !== "ready" || !st[0].hold || !st[1].hold) return;
+        phase = "arm"; c.both("Hold on"); Snd.tap();
+        c.after(900, () => { phase = "move"; c.both("Follow it"); Snd.chime(); [0, 1].forEach(p => { if (!st[p].hold) out(p); }); t0 = performance.now(); requestAnimationFrame(frame); });
+      }
+      c.H.forEach((h, p) => {
+        h.onpointerdown = e => {
+          e.preventDefault(); if (st[p].out || st[p].hold || phase === "move") return;
+          const q = loc(p, e, tr[p]); if (!near(p, q)) return;
+          try { h.setPointerCapture(e.pointerId); } catch (x) {}
+          st[p].hold = true; st[p].id = e.pointerId; st[p].f = q; dot[p].classList.add("on"); c.say(p, "Hold"); hap("tick"); arm();
+        };
+        h.onpointermove = e => { if (st[p].hold && e.pointerId === st[p].id) st[p].f = loc(p, e, tr[p]); };
+        h.onpointerup = h.onpointercancel = e => {
+          if (!st[p].hold || e.pointerId !== st[p].id) return;
+          st[p].hold = false; dot[p].classList.remove("on");
+          if (phase === "move" || phase === "arm") out(p); else c.say(p, "Put a finger on the circle");
+        };
+      });
+      c.onEnd(() => c.H.forEach(h => { h.onpointermove = null; }));
+      function frame(t) {
+        if (!c.alive()) return;
+        const dt = Math.min(0.05, (t - (last || t)) / 1000), el = (t - t0) / 1000; last = t;
+        ph += dt * (0.55 + el * 0.07);
+        pos.x = 0.5 + 0.34 * Math.sin(ph * 1.7) * Math.cos(ph * 0.45);
+        pos.y = 0.5 + 0.3 * Math.sin(ph * 1.13 + 1);
+        rad = Math.max(24, 46 - el * 1.1); place();
+        for (const p of [0, 1]) if (st[p].hold && st[p].f && !near(p, st[p].f)) return out(p);
+        requestAnimationFrame(frame);
+      }
+      /* nobody holding after 8 seconds: whoever is holding wins, else keep waiting */
+      const wait = () => { if (phase !== "ready") return; if (st[0].hold !== st[1].hold) return out(st[0].hold ? 1 : 0); c.after(8000, wait); };
+      c.after(8000, wait);
+    },
+    circle(c) {
+      const pts = [[], []], done = [false, false], sc = [0, 0], id = [null, null]; let fin = false;
+      [0, 1].forEach(p => { c.zone(p).innerHTML = `<svg class="draw"><circle class="fit" r="0"/><path/></svg>`; c.say(p, "Draw one circle"); });
+      const svg = [0, 1].map(p => c.zone(p).querySelector("svg")), path = svg.map(s => s.querySelector("path"));
+      const d = a => "M" + a.map(q => q.x.toFixed(1) + " " + q.y.toFixed(1)).join("L");
+      c.H.forEach((h, p) => {
+        h.onpointerdown = e => { e.preventDefault(); if (done[p] || id[p] !== null) return; try { h.setPointerCapture(e.pointerId); } catch (x) {} id[p] = e.pointerId; pts[p] = [loc(p, e, svg[p])]; };
+        h.onpointermove = e => { if (id[p] !== e.pointerId) return; pts[p].push(loc(p, e, svg[p])); path[p].setAttribute("d", d(pts[p])); };
+        h.onpointerup = h.onpointercancel = e => {
+          if (id[p] !== e.pointerId) return; id[p] = null;
+          if (pts[p].length < 15) { pts[p] = []; path[p].setAttribute("d", ""); c.say(p, "Bigger. Try again"); return; }
+          done[p] = true; sc[p] = score(p); c.say(p, "Done"); Snd.tap(); hap();
+          if (done[0] && done[1]) finish();
+        };
+      });
+      c.onEnd(() => c.H.forEach(h => { h.onpointermove = null; }));
+      function score(p) {
+        const a = pts[p], n = a.length, cx = a.reduce((s, q) => s + q.x, 0) / n, cy = a.reduce((s, q) => s + q.y, 0) / n;
+        const rs = a.map(q => Math.hypot(q.x - cx, q.y - cy)), r = rs.reduce((s, v) => s + v, 0) / n;
+        const sd = Math.sqrt(rs.reduce((s, v) => s + (v - r) * (v - r), 0) / n);
+        let turn = 0;
+        for (let i = 1; i < n; i++) { let da = Math.atan2(a[i].y - cy, a[i].x - cx) - Math.atan2(a[i - 1].y - cy, a[i - 1].x - cx); if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; turn += da; }
+        const cover = Math.abs(turn) / (2 * Math.PI), gap = Math.hypot(a[0].x - a[n - 1].x, a[0].y - a[n - 1].y) / r;
+        let v = 100 * (1 - 2.2 * sd / r);
+        if (cover < 0.92) v *= Math.max(0, cover / 0.92) ** 2;
+        if (gap > 0.5) v -= (gap - 0.5) * 30;
+        if (r < 35) v *= r / 35;
+        const fit = svg[p].querySelector(".fit"); fit.setAttribute("cx", cx); fit.setAttribute("cy", cy); fit.setAttribute("r", r);
+        return Math.max(0, Math.min(99, Math.round(v)));
+      }
+      function finish() {
+        if (fin) return; fin = true;
+        [0, 1].forEach(p => { svg[p].classList.add("show"); c.say(p, `${sc[p]}% round`); });
+        const w = sc[0] === sc[1] ? R(0, 1) : sc[0] > sc[1] ? 0 : 1;
+        c.after(1500, () => c.win(w, `${sc[w]}% round. You win`));
+      }
+      c.after(20000, () => { [0, 1].forEach(p => { if (!done[p]) { done[p] = true; sc[p] = 0; } }); finish(); });
+    },
+    balloon(c) {
+      let rid = 0;
+      function round() {
+        rid++; const r = rid, limit = R(10, 28), n = [0, 0], st = ["go", "go"];
+        [0, 1].forEach(p => {
+          const z = c.zone(p); z.classList.remove("locked");
+          z.innerHTML = `<div class="balw"><i class="bal" style="--s:.35"></i></div><div class="ops two"><button class="pump">Pump</button><button class="stopb">Stop</button></div>`;
+          c.say(p, "0");
+          const bal = z.querySelector(".bal");
+          c.press(z.querySelector(".pump"), () => {
+            if (r !== rid || st[p] !== "go") return;
+            n[p]++; bal.style.setProperty("--s", (0.35 + n[p] * 0.042).toFixed(3)); Snd.pop(); hap("tick"); c.say(p, String(n[p]));
+            if (n[p] >= limit) { st[p] = "pop"; bal.classList.add("popped"); Snd.boom(); hap("heavy"); c.say(p, "Popped"); z.classList.add("locked"); check(); }
+          });
+          c.press(z.querySelector(".stopb"), () => {
+            if (r !== rid || st[p] !== "go" || !n[p]) return;
+            st[p] = "stop"; Snd.tap(); c.say(p, `Stopped at ${n[p]}`); z.classList.add("locked"); check();
+          });
+        });
+        c.after(25000, () => { if (r !== rid) return; [0, 1].forEach(p => { if (st[p] === "go") st[p] = n[p] ? "stop" : "pop"; }); check(); });
+        function check() {
+          if (r !== rid || st.includes("go")) return;
+          const v = n.map((x, p) => st[p] === "pop" ? 0 : x);
+          if (!v[0] && !v[1]) { c.both("Both popped. Again"); rid++; c.after(1400, round); return; }
+          const w = v[0] === v[1] ? R(0, 1) : v[0] > v[1] ? 0 : 1;
+          c.after(900, () => c.win(w, `${v[w]} pumps. You win`));
+        }
+      }
+      c.countdown(round);
+    },
+    dodge(c) {
+      const cv = c.canvas(), x = cv.getContext("2d");
+      const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+      cv.width = W * dpr; cv.height = H * dpr; x.scale(dpr, dpr);
+      const pr = 13, bh = 20, px = [W / 2, W / 2], py = [H - 70, 70];
+      let blocks = [], last = 0, t0 = 0, next = 0, over = false;
+      function mv(e) { const r = cv.getBoundingClientRect(), p = e.clientY - r.top > H / 2 ? 0 : 1; px[p] = Math.max(pr, Math.min(W - pr, e.clientX - r.left)); }
+      c.A.addEventListener("pointermove", mv); c.A.addEventListener("pointerdown", mv);
+      c.onEnd(() => { c.A.removeEventListener("pointermove", mv); c.A.removeEventListener("pointerdown", mv); });
+      const hit = (cx, cy, bx, by, bw) => { const nx = Math.max(bx, Math.min(cx, bx + bw)), ny = Math.max(by, Math.min(cy, by + bh)); return Math.hypot(cx - nx, cy - ny) < pr; };
+      function frame(t) {
+        if (!c.alive() || over) return;
+        const dt = Math.min(0.03, (t - (last || t)) / 1000), el = (t - t0) / 1000; last = t;
+        const sp = 150 + el * 16;
+        if (el >= next) {
+          next = el + Math.max(0.28, 0.8 - el * 0.025);
+          const w = R(Math.round(W * 0.16), Math.round(W * (0.3 + Math.min(0.2, el * 0.01))));
+          blocks.push({ x: R(0, W - w), w, d: -bh });
+        }
+        blocks.forEach(b => { b.d += sp * dt; }); blocks = blocks.filter(b => b.d < H / 2 + bh);
+        const dead = [0, 1].map(p => blocks.some(b => hit(px[p], py[p], b.x, p === 0 ? H / 2 + b.d : H / 2 - b.d - bh, b.w)));
+        x.clearRect(0, 0, W, H);
+        x.strokeStyle = "rgba(255,255,255,.25)"; x.setLineDash([8, 10]); x.lineWidth = 2;
+        x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke(); x.setLineDash([]);
+        blocks.forEach(b => {
+          x.fillStyle = "#ff5a5f"; x.beginPath(); x.roundRect(b.x, H / 2 + b.d, b.w, bh, 6); x.fill();
+          x.fillStyle = "#4dabff"; x.beginPath(); x.roundRect(b.x, H / 2 - b.d - bh, b.w, bh, 6); x.fill();
+        });
+        [0, 1].forEach(p => { x.fillStyle = dead[p] ? "#ffd23f" : "#fff"; x.beginPath(); x.arc(px[p], py[p], pr, 0, Math.PI * 2); x.fill(); });
+        if (dead[0] || dead[1]) {
+          over = true; Snd.boom(); hap("heavy");
+          const w = dead[0] && dead[1] ? R(0, 1) : dead[0] ? 1 : 0;
+          c.say(1 - w, "Hit"); c.after(700, () => c.win(w, `${el.toFixed(1)}s. You win`));
+          return;
+        }
+        requestAnimationFrame(frame);
+      }
+      c.both("Slide to dodge");
+      c.countdown(() => { t0 = performance.now(); requestAnimationFrame(frame); });
+    },
+    tiles(c) {
+      const N = 25, rows = [0, 1].map(() => Array.from({ length: 4 }, () => R(0, 3))), n = [0, 0], lock = [false, false];
+      const show = p => c.say(p, `${n[p]} / ${N}`);
+      function render(p) {
+        const z = c.zone(p);
+        z.innerHTML = `<div class="tiles">${rows[p].map((col, i) => [0, 1, 2, 3].map(j => `<button class="${j === col ? "blk" : ""}${i === 3 ? " act" : ""}" data-j="${j}" aria-label="tile"></button>`).join("")).join("")}</div>`;
+        z.querySelectorAll(".act").forEach(b => c.press(b, () => {
+          if (lock[p]) return;
+          if (b.classList.contains("blk")) {
+            n[p]++; Snd.note(n[p] % 4); hap("tick"); rows[p].pop(); rows[p].unshift(R(0, 3)); render(p); show(p);
+            if (n[p] >= N) c.win(p);
+          } else {
+            lock[p] = true; b.classList.add("bad"); Snd.buzz(); z.classList.add("locked");
+            c.after(700, () => { lock[p] = false; z.classList.remove("locked"); b.classList.remove("bad"); });
+          }
+        }));
+      }
+      [0, 1].forEach(p => { render(p); show(p); lock[p] = true; });
+      c.countdown(() => { lock[0] = lock[1] = false; });
+    },
+    scramble(c) {
+      const WORDS = ["LATKE", "DREIDEL", "CANDLE", "MENORAH", "DONUT", "GIFT", "MIRACLE", "COFFEE", "COCOA", "WINTER", "SWEATER", "SNOWMAN", "BLANKET", "COOKIE", "SPARKLE", "HOLIDAY", "PRESENT", "PILLOW", "WAFFLE", "PANCAKE", "GARDEN", "PUZZLE", "CAMERA", "GUITAR", "DINNER", "SUNSET", "PICNIC", "MOVIE", "DANCE", "HONEY", "CHEESE", "BAGEL", "GOLDEN", "SILVER", "FAMILY", "SECRET", "TICKET", "TRAVEL", "JACKET", "MITTEN"];
+      const sc = points(c, 3), used = new Set(); let rid = 0, lock = [false, false];
+      function q() {
+        rid++; const r = rid; let w;
+        do w = WORDS[R(0, WORDS.length - 1)]; while (used.has(w)); used.add(w);
+        let mix; do mix = shuffle(w.split("")).join(""); while (mix === w);
+        const same = shuffle(WORDS.filter(o => o !== w && o.length === w.length)), other = shuffle(WORDS.filter(o => o !== w && o.length !== w.length));
+        const opts = shuffle([w, ...same.concat(other).slice(0, 2)]);
+        lock = [false, false];
+        [0, 1].forEach(p => {
+          const z = c.zone(p); z.classList.remove("locked");
+          z.innerHTML = `<div class="mix">${mix.split("").map(ch => `<i>${ch}</i>`).join("")}</div><div class="ops stack">${opts.map(o => `<button data-w="${o}">${o}</button>`).join("")}</div>`;
+          z.querySelectorAll("button").forEach(b => c.press(b, () => {
+            if (lock[p] || r !== rid) return;
+            if (b.dataset.w === w) { lock = [true, true]; b.classList.add("ok"); if (!sc.add(p)) c.after(700, q); }
+            else { lock[p] = true; b.classList.add("bad"); Snd.buzz(); z.classList.add("locked"); c.after(1100, () => { if (r !== rid) return; lock[p] = false; z.classList.remove("locked"); b.classList.remove("bad"); }); }
+          }));
+        });
+      }
+      q();
+    },
+    hilo(c) {
+      const N = 5, s = [0, 0], FACE = { 11: "J", 12: "Q", 13: "K", 14: "A" }, SUIT = ["♠", "♥", "♦", "♣"];
+      const face = v => FACE[v] || String(v);
+      let cur = R(4, 12), suit = R(0, 3), rid = 0;
+      const card = (v, su, cls = "") => `<div class="pcard ${cls}${su === 1 || su === 2 ? " red" : ""}"><b>${face(v)}</b><i>${SUIT[su]}</i></div>`;
+      const show = () => [0, 1].forEach(p => c.say(p, `${s[p]} / ${N}`));
+      function round() {
+        rid++; const r = rid, pick = [null, null]; let shown = false;
+        [0, 1].forEach(p => {
+          const z = c.zone(p);
+          z.innerHTML = `${card(cur, suit)}<div class="tgt">Next card is</div><div class="ops two"><button data-h="1">Higher</button><button data-h="0">Lower</button></div>`;
+          z.querySelectorAll("button").forEach(b => c.press(b, () => {
+            if (r !== rid || shown || pick[p] !== null) return;
+            pick[p] = b.dataset.h === "1"; b.classList.add("ok"); Snd.tap(); hap("tick");
+            if (pick[0] !== null && pick[1] !== null) reveal();
+          }));
+        });
+        c.after(5000, () => { if (r === rid) reveal(); });
+        function reveal() {
+          if (shown) return; shown = true;
+          let nx; do nx = R(2, 14); while (nx === cur);
+          const up = nx > cur, ns = R(0, 3);
+          [0, 1].forEach(p => {
+            const right = pick[p] !== null && pick[p] === up; if (right) s[p]++;
+            const z = c.zone(p);
+            z.innerHTML = `${card(nx, ns, "flip")}<div class="tgt">${pick[p] === null ? "Too slow" : right ? "Right" : "Wrong"}</div>`;
+          });
+          show(); Snd.chime();
+          cur = nx; suit = ns;
+          if (Math.max(...s) >= N && s[0] !== s[1]) return c.after(1100, () => c.win(s[0] > s[1] ? 0 : 1));
+          c.after(1500, round);
+        }
+      }
+      show(); c.countdown(round);
     },
     pong(c) {
       const sc = points(c, 3), cv = c.canvas(), x = cv.getContext("2d");

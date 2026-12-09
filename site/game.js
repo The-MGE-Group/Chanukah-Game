@@ -218,7 +218,7 @@ function giftCard(g, p) {
       ? `<div class="sbx-card photo" style="background-image:url('${esc(g.img)}')"></div>`
       : `<div class="sbx-card"><img class="sbx-emb" src="starbucks-logo.png" alt="Starbucks"><span class="sbx-cn">Starbucks Card</span></div>`;
     return `<article class="card k-sbux">
-      <div class="sbx-head"><span class="sbx-wm">Starbucks</span><div class="h">${fill(g.t, p)}</div><p class="s">${fill(g.s, p)}</p></div>
+      <div class="sbx-head"><span class="sbx-wm">Starbucks</span><div class="h">${fill(g.t, p)}</div>${g.s ? `<p class="s">${fill(g.s, p)}</p>` : ""}</div>
       ${face}
       <div class="sbx-val"><span class="amt">$${esc(Number(g.amount).toFixed(2))}</span><span class="lbl">Card balance</span></div>
       <div class="f">${foot}</div>
