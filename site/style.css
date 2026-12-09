@@ -2,6 +2,8 @@
 :root{color-scheme:light dark;--sans:"Inter Tight";--display:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;--bg:light-dark(#f7f5f1,#0f0f10);--ink:light-dark(#141414,#efeee9);--mute:light-dark(#5b5955,#a6a49f);--line:light-dark(#e0ddd7,#2b2b2e);--panel:light-dark(#efece6,#19191c);--btn:light-dark(#141414,#efeee9);--btnink:light-dark(#fff,#111);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--cw:min(84vw,340px,calc((100dvh - 340px) * .714))}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+*{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans),system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 p{margin:0}
 button{font:500 16px var(--sans),system-ui,sans-serif;min-height:48px;padding:0 22px;border-radius:99px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}

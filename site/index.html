@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Unsealed</title>
 <meta name="description" content="Split-screen mini games for two on one phone. Win a round, tear open a prize pack.">
 <meta property="og:title" content="Unsealed">
@@ -86,6 +86,16 @@
 
 <div aria-hidden="true" style="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0"><label id="haptl"><input type="checkbox" switch tabindex="-1"></label></div>
 
+<script>
+/* No zoom, ever: Safari ignores user-scalable=no, so block pinch and double-tap here. */
+(() => {
+  const stop = e => e.preventDefault();
+  ["gesturestart", "gesturechange", "gestureend", "dblclick"].forEach(t => document.addEventListener(t, stop, { passive: false }));
+  document.addEventListener("touchmove", e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+  let last = 0;
+  document.addEventListener("touchend", e => { const now = Date.now(); if (now - last < 350 && !e.target.closest("input")) e.preventDefault(); last = now; }, { passive: false });
+})();
+</script>
 <script src="cards.js"></script>
 <script src="sound.js"></script>
 <script src="seals.js"></script>
