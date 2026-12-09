@@ -224,24 +224,22 @@ function arena(kind, done) {
 function won(p) {
   DU.sw[p]++; DU.last = p;
   if (DU.sw[p] < 2) { keep(); return next(); }
-  const score = DU.sw.slice();
   DU.wins[p]++; S.total[p]++; DU.sn++; DU.sw = [0, 0]; DU.last = -1;
   /* a gift with "for" belongs to that player only; the rest go to whoever wins the set */
   const gift = (window.GIFTS || []).find(g => (g.for == null || g.for === p) && !S.gifts[g.id]);
-  if (gift) return giftPrize(p, gift, score);
-  setWon(p, score);
+  if (gift) return giftPrize(p, gift);
+  setWon(p);
 }
 const setActs = () => {
-  $("#p-acts").innerHTML = `<button class="pri full big" id="p-next">Next set</button><button class="full" id="p-end">Done</button>`;
+  $("#p-acts").innerHTML = `<button class="pri full big" id="p-next">Keep playing</button><button class="full" id="p-end">Done</button>`;
   $("#p-next").onclick = () => { Snd.tap(); next(); };
   $("#p-end").onclick = end;
 };
 /* the winner has opened every gift already: just the set score */
-function setWon(p, score) {
+function setWon(p) {
   keep(); show("prize"); Snd.win(); hap("heavy");
-  $("#p-name").textContent = `${name(p)} takes the set`;
   const slot = $("#p-slot"); slot.className = "slot"; slot.dataset.open = "1";
-  slot.innerHTML = `<div class="setwon"><b>${score[p]}–${score[1 - p]}</b><span>Sets: ${esc(name(0))} ${DU.wins[0]} · ${esc(name(1))} ${DU.wins[1]}</span></div>`;
+  slot.innerHTML = `<div class="setwon"><b>${esc(name(p))}</b><span>wins this one</span></div>`;
   $("#p-hint").textContent = `No gifts left for ${name(p)}`;
   setActs();
 }
@@ -295,12 +293,14 @@ function giftCard(g, p) {
     </article>`;
 }
 
-function giftPrize(p, g, score) {
-  const sb = g.kind === "starbucks", it = g.kind === "item" ? ITEMS[g.art] : null, st = !!it;
+/* pack first, then the gift's own seal: open "peel" (a sticker) or "scratch" (foil).
+   Starbucks always ends on scratching its balance; with open "scratch" it skips the sticker. */
+function giftPrize(p, g) {
+  const sb = g.kind === "starbucks", it = g.kind === "item" ? ITEMS[g.art] : null, scr = g.open === "scratch";
   S.gifts[g.id] = 1;
   DU.prizes.push({ p, t: fill(g.list || g.t, p).replace(/&amp;/g, "&").replace(/&#39;/g, "'") }); keep();
+  const last = (window.GIFTS || []).every(x => S.gifts[x.id]);
   show("prize");
-  $("#p-name").textContent = `${name(p)} takes the set ${score[p]}\u2060–\u2060${score[1 - p]}`;
   $("#p-hint").textContent = "Tear it open";
   $("#p-acts").innerHTML = `<button id="p-open">Open</button>`;
   $("#p-open").onclick = () => seal && seal.open();
@@ -312,8 +312,11 @@ function giftPrize(p, g, score) {
     Snd.win(); hap("heavy");
     const box = document.createElement("div"); box.className = "slot-conf"; slot.appendChild(box); confetti(box);
     setTimeout(() => box.remove(), 1800);
-    $("#p-hint").textContent = sb ? "Enjoy" : st ? it.done : "Chag sameach";
-    setActs();
+    $("#p-hint").textContent = sb ? "Enjoy" : it ? it.done : "Chag sameach";
+    if (last) {
+      $("#p-acts").innerHTML = `<button class="pri full big" id="p-fin">Finish</button>`;
+      $("#p-fin").onclick = () => { Snd.tap(); fin(); };
+    } else setActs();
   };
   const step = (verb, hint, s) => {
     seal = s; slot.dataset.open = "";
@@ -321,22 +324,40 @@ function giftPrize(p, g, score) {
     $("#p-acts").innerHTML = `<button id="p-open">${verb}</button>`;
     $("#p-open").onclick = () => seal && seal.open();
   };
-  /* starbucks: peel the sticker, then scratch the balance. hanukkah: peel "Wait for it". */
-  let scratch = null;
-  const peeled = sb
-    ? () => setTimeout(() => { slot.querySelector(".sbx-val .foil").style.pointerEvents = ""; step("Scratch", "Scratch the balance", scratch); }, 350)
-    : () => setTimeout(done, 300);
-  const peel = Seals.peel(card, sb || st ? "Something good" : "", peeled,
-    sb ? { cls: "sb-seal" } : st ? { cls: "it-seal " + it.cls } : { cls: "hk-seal", art: `<span class="hk-art">${menorah("mini")}</span>`, big: "Wait for it…" });
+  /* a foil stays untouchable until its turn */
+  const wake = (el, verb, hint, s) => () => { el.querySelector(".foil").style.pointerEvents = ""; step(verb, hint, s); };
+  const sleep = el => { el.querySelector(".foil").style.pointerEvents = "none"; };
+  let balance = null, next;
   if (sb) {
-    scratch = Seals.scratch(card.querySelector(".sbx-val"), "Scratch to reveal", () => setTimeout(done, 300));
-    slot.querySelector(".sbx-val .foil").style.pointerEvents = "none";
+    const val = card.querySelector(".sbx-val");
+    balance = wake(val, "Scratch", "Scratch the balance", Seals.scratch(val, "Scratch to reveal", () => setTimeout(done, 300)));
+    sleep(val);
   }
-  seal = Seals.sleeve(slot, sb ? "Prize" : st ? it.pack : "Hanukkah", () => step("Peel", "Peel it back", peel),
+  if (scr && sb) next = balance;
+  else if (scr) {
+    next = wake(card, "Scratch", "Scratch it off", Seals.scratch(card, "Scratch me.", () => setTimeout(done, 300), { sub: "" }));
+    sleep(card);
+  } else {
+    const peel = Seals.peel(card, sb || it ? "Something good" : "", () => setTimeout(sb ? balance : done, sb ? 350 : 300),
+      sb ? { cls: "sb-seal" } : it ? { cls: "it-seal " + it.cls } : { cls: "hk-seal", art: `<span class="hk-art">${menorah("mini")}</span>`, big: "Wait for it…" });
+    next = () => step("Peel", "Peel it back", peel);
+  }
+  seal = Seals.sleeve(slot, sb ? "Prize" : it ? it.pack : "Hanukkah", next,
     sb ? { pack: true, top: esc(name(p)), bottom: "Something special inside" }
-    : st ? { pack: true, cls: "pk-item " + it.cls, emb: `<i class="it-emb">${ITEMS.gem}</i>`, top: esc(name(p)), bottom: it.bottom }
+    : it ? { pack: true, cls: "pk-item " + it.cls, emb: `<i class="it-emb">${ITEMS.gem}</i>`, top: esc(name(p)), bottom: it.bottom }
        : { pack: true, cls: "pk-hanukkah", emb: menorah("emb-m"), top: esc(name(p)), bottom: `from ${esc(name(1 - p))}` });
 }
+
+/* ---------- finale: every gift is open ---------- */
+function fin() {
+  S.match = null; save();
+  show("fin"); Snd.win(); hap("heavy");
+  $("#f-m").innerHTML = menorah("menorah");
+  $("#f-names").textContent = `${name(0)} & ${name(1)}`;
+  const box = $("#f-conf");
+  [0, 700, 1500, 2600].forEach(ms => setTimeout(() => { if (document.body.dataset.screen === "fin") confetti(box); }, ms));
+}
+$("#f-done").addEventListener("click", () => { Snd.tap(); home(); });
 
 /* ---------- end ---------- */
 function end() {

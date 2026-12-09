@@ -636,5 +636,24 @@ svg .cd{fill:#f5efe0}svg .fl{fill:#ffc94a}svg .br{stroke:#e8c46a}svg .bs{fill:#e
 
 /* set won with no gift left: the score, large */
 .setwon{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:22px;background:var(--panel);text-align:center}
-.setwon b{font:600 30cqw/1 var(--display);letter-spacing:-.04em}
+.setwon b{font:600 13cqw/1 var(--display);letter-spacing:-.04em;padding:0 8%;overflow-wrap:anywhere}
 .setwon span{font-size:15px;color:var(--mute)}
+
+/* the prize screen has no header line: the pack already names who it's for */
+#s-prize .top{display:none}
+
+/* finale: midnight sky, a lit menorah, congratulations, done */
+#s-fin{background:radial-gradient(60% 34% at 50% 36%,rgba(255,186,74,.2),transparent 70%),radial-gradient(130% 80% at 50% 0%,#24419e,#122259 55%,#0a1537);color:#fff3d6;gap:0;justify-content:space-between}
+body[data-screen=fin] .bar{color:#f5efe0}
+body[data-screen=fin] .brand{visibility:hidden}
+#s-fin .hk-sky{position:fixed}
+.fin{position:relative;margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px;width:min(88vw,380px)}
+.fin .hk-eye{font-size:13px}
+.fin .hk-eye::before,.fin .hk-eye::after{width:28px}
+#f-m{width:78%}
+#f-m .menorah{display:block;width:100%;filter:drop-shadow(0 0 14px rgba(255,190,80,.3))}
+.fin h2{margin:6px 0 0;font:400 clamp(44px,13vw,60px)/1 Georgia,"Iowan Old Style","Times New Roman",serif;letter-spacing:-.02em;color:#fff3d6;animation:fin-up .8s cubic-bezier(.2,.9,.2,1) .15s both}
+.fin p{margin:0;font:italic 400 21px/1.2 Georgia,"Iowan Old Style","Times New Roman",serif;color:#e8c46a;animation:fin-up .8s cubic-bezier(.2,.9,.2,1) .35s both}
+@keyframes fin-up{from{opacity:0;transform:translateY(12px)}}
+.fin-conf{position:fixed;left:50%;top:38%;width:0;height:0;pointer-events:none;z-index:5}
+#f-done{position:relative;width:min(88vw,380px);background:#e8c46a;color:#122259;border-color:#e8c46a;font-weight:600}
