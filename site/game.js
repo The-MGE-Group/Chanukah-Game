@@ -30,7 +30,7 @@ function home() {
   $("#tag").classList.toggle("live", live);
   [$("#s1"), $("#s2")].forEach((el, q) => { el.textContent = live ? m.wins[q] : ""; el.classList.toggle("lead", live && m.wins[q] > m.wins[1 - q]); });
   document.querySelector(".versus").classList.toggle("live", live);
-  const rs = $("#reset"); rs.hidden = !(live || S.total[0] || S.total[1]); rs.classList.remove("arm"); rs.textContent = "Reset score";
+  const rs = $("#reset"); rs.hidden = !(live || S.total[0] || S.total[1]); rs.classList.remove("arm");
   show("home");
 }
 $("#n1").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#n2").focus(); } });
@@ -49,8 +49,8 @@ $("#home").addEventListener("click", home);
 $("#reset").addEventListener("click", () => {
   const b = $("#reset");
   if (!b.classList.contains("arm")) {
-    b.classList.add("arm"); b.textContent = "Tap again to reset the score"; Snd.tap();
-    clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("arm"); b.textContent = "Reset score"; }, 3000);
+    b.classList.add("arm"); Snd.tap();
+    clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("arm"), 3000);
     return;
   }
   clearTimeout(b._t);

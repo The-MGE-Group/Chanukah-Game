@@ -571,6 +571,10 @@ svg .cd{fill:#f5efe0}svg .fl{fill:#ffc94a}svg .br{stroke:#e8c46a}
 #d-slot .card .f{font-weight:500}
 #d-slot .sw-l.off{opacity:0}
 
-/* reset score */
-.go .reset{justify-self:center;min-height:44px;border:0;background:none;color:var(--mute);font-size:14px;padding:0 16px;transition:color .2s,background .2s}
-.go .reset.arm{background:#e5432b;color:#fff}
+/* reset score: a quiet icon by the sound button, home screen only. Tap once to arm, again to reset. */
+#reset[hidden],body:not([data-screen=home]) #reset{display:none}
+.ib.rst{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:44px;padding:0 11px;border-radius:99px;color:var(--mute);transition:background .2s,color .2s}
+.ib.rst svg{flex:none}
+.ib.rst span{max-width:0;overflow:hidden;white-space:nowrap;font-size:14px;font-weight:500;transition:max-width .25s ease}
+.ib.rst.arm{background:#e5432b;color:#fff}
+.ib.rst.arm span{max-width:110px}
