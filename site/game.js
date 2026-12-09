@@ -209,8 +209,6 @@ const menorah = cls => {
   }
   return `<svg class="${cls}" viewBox="0 0 120 78" aria-hidden="true">${c}<path class="br" d="M6 44h108M60 44v26M46 72h28" fill="none" stroke-width="4" stroke-linecap="round"/></svg>`;
 };
-/* original emblem, not the trademarked siren: a ring with a cup and steam */
-const CUP = '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28.5" fill="none" stroke="#fff" stroke-width="3"/><circle cx="30" cy="30" r="23" fill="none" stroke="#fff" stroke-width="1" opacity=".55"/><path d="M19 25h20l-2.2 17.5a2.5 2.5 0 0 1-2.5 2.2h-10.6a2.5 2.5 0 0 1-2.5-2.2z" fill="#fff"/><path d="M39 28.5h2.5a4 4 0 0 1 0 8h-3.3" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M24.5 13.5c-2 2.4 2 4 0 6.5M29.5 12c-2 2.4 2 4 0 6.5M34.5 13.5c-2 2.4 2 4 0 6.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const fill = (t, p) => esc(t || "").replace(/\{from\}/g, esc(name(1 - p))).replace(/\{to\}/g, esc(name(p)));
 
 function giftCard(g, p) {
@@ -218,7 +216,7 @@ function giftCard(g, p) {
   if (g.kind === "starbucks") {
     const face = g.img
       ? `<div class="sbx-card photo" style="background-image:url('${esc(g.img)}')"></div>`
-      : `<div class="sbx-card"><span class="sbx-emb">${CUP}</span><span class="sbx-cn">Starbucks Card</span></div>`;
+      : `<div class="sbx-card"><img class="sbx-emb" src="starbucks-logo.png" alt="Starbucks"><span class="sbx-cn">Starbucks Card</span></div>`;
     return `<article class="card k-sbux">
       <div class="sbx-head"><span class="sbx-wm">Starbucks</span><div class="h">${fill(g.t, p)}</div><p class="s">${fill(g.s, p)}</p></div>
       ${face}
