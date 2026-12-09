@@ -565,3 +565,8 @@ svg .cd{fill:#f5efe0}svg .fl{fill:#ffc94a}svg .br{stroke:#e8c46a}
 .pcard.red{color:#d61f3a}
 .pcard.flip{animation:pflip .4s ease-out}
 @keyframes pflip{from{transform:rotateY(90deg)}}
+
+/* duel card swipe */
+#d-slot .card{transition:transform .35s cubic-bezier(.2,.9,.3,1),opacity .3s ease;touch-action:none;cursor:grab}
+#d-slot .card .f{font-weight:500}
+#d-slot .sw-l.off{opacity:0}

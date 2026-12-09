@@ -47,7 +47,7 @@ $("#home").addEventListener("click", home);
 $("#e-home").addEventListener("click", home);
 
 /* ---------- duels ---------- */
-const DU = { n: 0, wins: [0, 0], prizes: [], g: null, last: -1, gt: {} };
+const DU = { n: 0, wins: [0, 0], prizes: [], g: null, last: -1, gt: {}, hist: [], hi: 0 };
 /* each gift gets its own random landing round, rolled fresh every match */
 const rollGifts = () => Object.fromEntries((window.GIFTS || []).map(g => [g.id, g.from + Math.floor(Math.random() * (g.to - g.from + 1))]));
 function start() { DU.n = 0; DU.wins = [0, 0]; DU.prizes = []; DU.last = -1; DU.gt = rollGifts(); next(); }
@@ -74,13 +74,54 @@ function draw() {
   const g = rnd(fresh); S.played.push(g.k); save(); return g;
 }
 function next() {
-  const g = DU.g = draw(); DU.n++;
+  DU.n++; DU.hist = [draw()]; DU.hi = 0;
   show("duel");
   $("#d-n").textContent = `Round ${DU.n}`;
   scoreboard(); keep();
   const slot = $("#d-slot"); slot.className = "slot"; slot.dataset.open = "1";
-  slot.innerHTML = card(`k-duel app fx-${g.fx}" style="--c0:${g.c[0]};--c1:${g.c[1]}`, "", `<div><div class="h">${esc(g.t)}</div><p class="s">${esc(g.d)}</p></div>`);
+  gameCard();
   slot.querySelector(".card").classList.add("pop");
+}
+/* the duel card: swipe left for another game, right to go back. Skipping doesn't use up the round. */
+function gameCard(from = 0) {
+  const g = DU.g = DU.hist[DU.hi], slot = $("#d-slot");
+  slot.innerHTML = card(`k-duel app fx-${g.fx}" style="--c0:${g.c[0]};--c1:${g.c[1]}`, "", `<div><div class="h">${esc(g.t)}</div><p class="s">${esc(g.d)}</p></div>`,
+    `<span class="sw-l${DU.hi ? "" : " off"}">‹ Back</span><span class="sw-r">Skip ›</span>`);
+  const c = slot.querySelector(".card");
+  if (from) { c.style.transition = "none"; c.style.transform = `translateX(${from * 110}%) rotate(${from * 8}deg)`; c.style.opacity = "0"; void c.offsetWidth; c.style.transition = ""; c.style.transform = ""; c.style.opacity = ""; }
+}
+function flip(dir) {
+  /* dir 1 = next game, -1 = previous */
+  if (dir < 0 && DU.hi === 0) return false;
+  if (dir > 0) { if (DU.hi === DU.hist.length - 1) DU.hist.push(draw()); DU.hi++; } else DU.hi--;
+  Snd.whoosh(); hap("tick");
+  gameCard(dir);
+  return true;
+}
+{
+  const slot = $("#d-slot"); let sx = null, sy = 0, dx = 0, id = null;
+  const cardEl = () => slot.querySelector(".card");
+  slot.addEventListener("pointerdown", e => { if (sx !== null) return; sx = e.clientX; sy = e.clientY; dx = 0; id = e.pointerId; try { slot.setPointerCapture(id); } catch (x) {} const c = cardEl(); if (c) c.style.transition = "none"; });
+  slot.addEventListener("pointermove", e => {
+    if (e.pointerId !== id || sx === null) return;
+    dx = e.clientX - sx; const c = cardEl(); if (!c) return;
+    const resist = dx > 0 && DU.hi === 0 ? 0.25 : 1;
+    c.style.transform = `translateX(${dx * resist}px) rotate(${dx * resist / 22}deg)`;
+  });
+  const up = e => {
+    if (e.pointerId !== id || sx === null) return;
+    sx = null; id = null; const c = cardEl(); if (!c) return;
+    c.style.transition = "";
+    const w = slot.offsetWidth;
+    if (Math.abs(dx) > w * 0.22 && (dx < 0 || DU.hi > 0)) {
+      const dir = dx < 0 ? 1 : -1;
+      c.style.transition = "transform .22s ease-in, opacity .22s ease-in";
+      c.style.transform = `translateX(${-dir * 130}%) rotate(${-dir * 14}deg)`; c.style.opacity = "0";
+      setTimeout(() => flip(dir), 200);
+    } else c.style.transform = "";
+  };
+  slot.addEventListener("pointerup", up); slot.addEventListener("pointercancel", up);
+  document.addEventListener("keydown", e => { if (document.body.dataset.screen !== "duel") return; if (e.key === "ArrowLeft") flip(-1); if (e.key === "ArrowRight") flip(1); });
 }
 $("#d-play").addEventListener("click", () => { Snd.tap(); arena(DU.g.k, won); });
 $("#d-end").addEventListener("click", end);
