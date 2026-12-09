@@ -1,5 +1,5 @@
 /* Unsealed: a quiet, premium table. Near-white or near-black ground, four card colours, clean sans type. */
-:root{color-scheme:light dark;--sans:"Inter Tight";--display:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;--bg:light-dark(#f7f5f1,#0f0f10);--ink:light-dark(#141414,#efeee9);--mute:light-dark(#5b5955,#a6a49f);--line:light-dark(#e0ddd7,#2b2b2e);--panel:light-dark(#efece6,#19191c);--btn:light-dark(#141414,#efeee9);--btnink:light-dark(#fff,#111);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--cw:min(84vw,340px,calc((100dvh - 340px) * .714))}
+:root{color-scheme:light dark;--sans:"Inter Tight";--display:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;--bg:light-dark(#f7f5f1,#0f0f10);--ink:light-dark(#141414,#efeee9);--mute:light-dark(#5b5955,#a6a49f);--line:light-dark(#e0ddd7,#2b2b2e);--panel:light-dark(#efece6,#19191c);--btn:light-dark(#141414,#efeee9);--btnink:light-dark(#fff,#111);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--cw:min(84vw,340px,calc((100dvh - 365px) * .714))}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 *{touch-action:manipulation}
@@ -180,7 +180,7 @@ button.ticket{border:0;min-height:0;font:inherit;cursor:pointer}
 @keyframes up{from{transform:translateY(30px) scale(.96);opacity:0}}
 @keyframes stamp{from{transform:scale(2.6) rotate(-34deg);opacity:0}}
 
-@media(max-height:640px){:root{--cw:min(80vw,300px,calc((100dvh - 270px) * .714))}.screen{gap:10px}}
+@media(max-height:640px){:root{--cw:min(80vw,300px,calc((100dvh - 320px) * .714))}.screen{gap:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 
 /* His and Hers quiz */
@@ -628,3 +628,40 @@ svg .cd{fill:#f5efe0}svg .fl{fill:#ffc94a}svg .br{stroke:#e8c46a}
 .setwon{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:22px;background:var(--panel);text-align:center}
 .setwon b{font:600 30cqw/1 var(--display);letter-spacing:-.04em}
 .setwon span{font-size:15px;color:var(--mute)}
+
+/* ---------- fit: every game sizes itself to its half, never to the screen width alone ----------
+   Each half is a size container, so 100cqh is that player's real height (what's left after the
+   browser bars). Pieces cap at the space left over once the name, score, hint and buttons are in. */
+.half{container-type:size;padding-top:clamp(8px,2.4dvh,22px);gap:clamp(2px,1dvh,8px)}
+.half .an{font-size:clamp(22px,3.6dvh,30px)}
+.half .as{font-size:clamp(16px,2.6dvh,20px);min-height:clamp(20px,3.4dvh,30px)}
+.pz{gap:clamp(6px,2.2cqh,14px);min-height:0}
+.ops button{min-height:clamp(44px,12cqh,58px)}
+.ops.sw button{min-height:clamp(44px,12cqh,62px)}
+.ops.stack button{min-height:clamp(38px,9cqh,52px)}
+.ops.stack{gap:clamp(6px,1.6cqh,10px)}
+.tgt{font-size:clamp(14px,3.6cqh,17px)}
+.pcard{width:max(56px,min(30vw,120px,calc((100cqh - 250px) / 1.4)))}
+.pcard b{font-size:clamp(26px,min(12vw,9cqh),52px)}
+.pcard i{font-size:clamp(18px,min(8vw,6cqh),34px)}
+.word{font-size:clamp(36px,min(16vw,13cqh),86px)}
+.bomb{width:max(80px,min(44vw,170px,calc(100cqh - 190px)))}
+.dreidel{height:max(80px,min(44vw,170px,calc(100cqh - 200px)));width:auto;aspect-ratio:130/170}
+.dreidel .dl{font-size:clamp(30px,min(17vw,13cqh),66px)}
+.candles{height:max(70px,min(40vw,170px,calc(100cqh - 230px)))}
+.pan{width:max(90px,min(46vw,180px,calc(100cqh - 250px)))}
+.meter{height:clamp(24px,7cqh,34px)}
+.bal{height:max(80px,min(180px,calc(100cqh - 210px)));width:auto;aspect-ratio:150/180}
+
+/* end screen: buttons always on screen, the gift list scrolls in the space left, one line per gift */
+#s-end .page{height:100%;margin:0;display:flex;flex-direction:column;gap:12px;min-height:0}
+#s-end .page>*{flex:none}
+#s-end .rlist{flex:1 1 auto;min-height:0;overflow-y:auto;margin:0;-webkit-overflow-scrolling:touch}
+#s-end h2{font-size:clamp(30px,5.4dvh,44px)}
+#s-end .board .sc{font-size:clamp(34px,6dvh,48px)}
+.rlist li.miss{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0}
+.rlist li.miss .qq{order:2;flex:none}
+@media(max-height:640px){#s-end .pl-card{padding:12px 14px}#s-end .page{gap:8px}}
+/* duel and prize headers use the screen width, not the (sometimes narrow) card width */
+#s-duel .top,#s-prize .top{width:min(100%,400px)}
+#s-duel #d-n{white-space:nowrap}
