@@ -334,7 +334,7 @@ function giftPrize(p, g) {
   }
   seal = Seals.sleeve(slot, sb ? "Prize" : st ? it.pack : "Hanukkah", () => step("Peel", "Peel it back", peel),
     sb ? { pack: true, top: esc(name(p)), bottom: "Something special inside" }
-    : st ? { pack: true, cls: "pk-item " + it.cls, emb: `<i class="it-emb">${it.logo}</i>`, top: esc(name(p)), bottom: it.bottom }
+    : st ? { pack: true, cls: "pk-item " + it.cls, emb: `<i class="it-emb">${ITEMS.gem}</i>`, top: esc(name(p)), bottom: it.bottom }
        : { pack: true, cls: "pk-hanukkah", emb: menorah("emb-m"), top: esc(name(p)), bottom: "Your Hanukkah gift" });
 }
 

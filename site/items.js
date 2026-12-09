@@ -1,13 +1,14 @@
 /* Gift items, all drawn in one house style so they sit together:
    flat colour only (no gradients), one flat shade on the right and one light stripe on the left,
    a soft tinted circle behind, a ground shadow, a slight playful tilt and three little sparkles.
+   The pack and sticker never name or show the brand (that's the reveal); only its colours and a hint.
    Each item: card colours, the small brand line, the pack, and art() returning the drawing's inner SVG
    on a 200 x 200 canvas. Use one in cards.js with kind: "item", art: "<key>". */
 (() => {
   const spark = (x, y, s) => `<path class="it-sp" transform="translate(${x} ${y}) scale(${s})" d="M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z"/>`;
-  const frame = (tint, inner, tilt, sp = [[30, 46, .9], [172, 70, .6], [168, 150, .75]]) => `<svg class="it-art" viewBox="0 0 200 200" aria-hidden="true">
+  const frame = (tint, inner, tilt, sp = [[30, 46, .9], [172, 70, .6], [168, 150, .75]], gy = 178) => `<svg class="it-art" viewBox="0 0 200 200" aria-hidden="true">
     <circle cx="100" cy="98" r="76" fill="${tint}"/>
-    <ellipse cx="100" cy="178" rx="56" ry="7" fill="#000" fill-opacity=".1"/>
+    <ellipse cx="100" cy="${gy}" rx="62" ry="7" fill="#000" fill-opacity=".1"/>
     <g class="it-obj" transform="rotate(${tilt} 100 110)">${inner}</g>
     ${sp.map(a => spark(...a)).join("")}
   </svg>`;
@@ -51,31 +52,36 @@
       ${plug(62, 50, -12)}${plug(140, 50, 12)}`, 0);
   };
 
+  /* the wide theatre box: red-orange, script logo in yellow with a dark outline, "pieces" on candy dots */
   const reeses = () => {
-    const pc = (x, y, c) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="6" fill="${c}"/><ellipse cx="${x - 2.5}" cy="${y - 2.2}" rx="2.2" ry="1.4" fill="#fff" fill-opacity=".6"/>`;
+    const pc = (x, y, c) => `<ellipse cx="${x}" cy="${y}" rx="6.5" ry="5.5" fill="${c}"/><ellipse cx="${x - 2.2}" cy="${y - 2}" rx="2" ry="1.2" fill="#fff" fill-opacity=".55"/>`;
+    const dot = (x, ch, bg, fg) => `<circle cx="${x}" cy="142" r="7" fill="${bg}" stroke="#3b1a0f" stroke-width="1.4"/><text x="${x}" y="145.8" text-anchor="middle" font-size="10.5" font-weight="700" fill="${fg}">${ch}</text>`;
     return frame("#ffe1c4", `
-      <polygon points="58,52 74,43 150,43 134,52" fill="#ff9d50"/>
-      <polygon points="134,52 150,43 150,160 134,169" fill="#d45a0e"/>
-      <rect x="58" y="52" width="76" height="117" fill="#f47b20"/>
-      <rect x="62" y="56" width="5" height="108" rx="2.5" fill="#ff9d50"/>
-      <text x="96" y="84" text-anchor="middle" font-size="19" font-weight="700" fill="#ffd200" stroke="#4b2a1a" stroke-width="3.6" paint-order="stroke" stroke-linejoin="round" textLength="62" lengthAdjust="spacingAndGlyphs">REESE'S</text>
-      <rect x="66" y="91" width="60" height="15" rx="3" fill="#ffd200"/>
-      <text x="96" y="102.5" text-anchor="middle" font-size="11" font-weight="700" fill="#4b2a1a" letter-spacing="2.2">PIECES</text>
-      <rect x="66" y="114" width="60" height="45" rx="9" fill="#4b2a1a"/>
-      ${pc(78, 126, "#ff8c2e")}${pc(95, 124, "#ffd200")}${pc(112, 128, "#a0562a")}${pc(84, 143, "#ffd200")}${pc(102, 141, "#ff8c2e")}${pc(117, 146, "#ffd200")}${pc(76, 152, "#a0562a")}
-      ${pc(150, 174, "#ff8c2e")}${pc(165, 170, "#ffd200")}${pc(44, 173, "#a0562a")}`, 5);
+      <polygon points="16,96 30,86 184,86 170,96" fill="#f07a4c"/>
+      <polygon points="170,96 184,86 184,150 170,160" fill="#b63c18"/>
+      <rect x="16" y="96" width="154" height="64" fill="#e4572e"/>
+      <rect x="20" y="100" width="146" height="3" rx="1.5" fill="#f07a4c"/>
+      <text x="92" y="124" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" font-size="28" fill="#f4d23c" stroke="#3b1a0f" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round" textLength="104" lengthAdjust="spacingAndGlyphs">Reese's</text>
+      ${dot(56, "p", "#f4d23c", "#3b1a0f")}${dot(71, "i", "#f39a1e", "#3b1a0f")}${dot(86, "e", "#3b1a0f", "#f4d23c")}${dot(101, "c", "#f4d23c", "#3b1a0f")}${dot(116, "e", "#f39a1e", "#3b1a0f")}${dot(131, "s", "#3b1a0f", "#f4d23c")}
+      <g fill="#fff"><rect x="145" y="147" width="6" height="7" rx="1.5"/><rect x="152" y="147" width="6" height="7" rx="1.5"/><rect x="159" y="147" width="6" height="7" rx="1.5"/></g>
+      <rect x="24" y="149" width="16" height="2" rx="1" fill="#3b1a0f" fill-opacity=".5"/><rect x="24" y="153" width="11" height="2" rx="1" fill="#3b1a0f" fill-opacity=".5"/>
+      ${pc(40, 170, "#f39a1e")}${pc(54, 173, "#f4d23c")}${pc(150, 172, "#7a3a1c")}${pc(164, 168, "#f4d23c")}${pc(176, 173, "#f39a1e")}`, -4,
+      [[34, 52, .9], [168, 52, .65], [100, 40, .55]], 170);
   };
 
   const bolt = `<svg viewBox="0 0 24 24"><path fill="#fff" d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>`;
   const dots = `<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5" fill="#fff"/><circle cx="17" cy="11" r="4" fill="#fff"/><circle cx="11" cy="18" r="4" fill="#fff"/></svg>`;
   const siren = `<img src="starbucks-logo.png" alt="">`;
+  /* the pack never names the gift: just its colours, a sparkle, and a hint */
+  const gem = `<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2C13 8 16 11 22 12C16 13 13 16 12 22C11 16 8 13 2 12C8 11 11 8 12 2Z"/></svg>`;
 
   window.ITEMS = {
+    gem,
     mug: { cls: "it-mug", brand: "Starbucks", logo: siren, wm: siren, art: mug,
-      pack: "Starbucks", bottom: "Something to sip on", done: "Cheers" },
+      pack: "Surprise", bottom: "Something to sip on", done: "Cheers" },
     cable: { cls: "it-cable", brand: "USB-C to USB-C", logo: bolt, wm: bolt, art: cable,
-      pack: "Charged", bottom: "Something useful", done: "Plug in" },
+      pack: "Surprise", bottom: "Something useful", done: "Plug in" },
     reeses: { cls: "it-reeses", brand: "Reese's Pieces", logo: dots, wm: dots, art: reeses,
-      pack: "Reese's", bottom: "Something sweet", done: "Enjoy" }
+      pack: "Surprise", bottom: "Something sweet", done: "Enjoy" }
   };
 })();
