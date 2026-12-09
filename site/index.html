@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unsealed</title>
+<meta name="description" content="Split-screen mini games for two on one phone. Win a round, tear open a prize pack.">
+<meta property="og:title" content="Unsealed">
+<meta property="og:description" content="Mini games for two on one phone. Win a round, open a prize.">
+<meta name="theme-color" content="#f7f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f10" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="intro">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="crinkle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="turbulence" baseFrequency="0.06" numOctaves="3" seed="7" result="n"/>
+    <feSpecularLighting in="n" surfaceScale="1.6" specularConstant="0.9" specularExponent="20" lighting-color="#ffffff" result="s">
+      <fePointLight x="140" y="-40" z="160"/>
+    </feSpecularLighting>
+    <feComposite in="s" in2="SourceAlpha" operator="in"/>
+  </filter>
+</svg>
+
+<header class="bar">
+  <button class="brand" id="home" aria-label="Unsealed home">Unsealed</button>
+  <div class="icons">
+    <button class="ib" id="sndBtn" aria-label="Sound on"></button>
+  </div>
+</header>
+
+<main>
+  <section class="screen on" id="s-home">
+    <div class="intro">
+      <h1>Unsealed</h1>
+      <p class="tag">Mini games for two. Win a round, open a prize.</p>
+      <div class="names">
+        <label class="fl">Player 1<input type="text" id="n1" maxlength="14" placeholder="Name"></label>
+        <label class="fl">Player 2<input type="text" id="n2" maxlength="14" placeholder="Name"></label>
+      </div>
+      <button class="pri big" id="start" style="margin-top:20px">Start</button>
+      <button class="big" id="resume" hidden style="margin-top:10px"></button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-duel">
+    <div class="top"><b id="d-n"></b><div id="d-score" class="sb"></div></div>
+    <div class="slot" id="d-slot"></div>
+    <div class="acts"><button class="pri full big" id="d-play">Play</button><button class="full" id="d-end">Done</button></div>
+  </section>
+
+  <section class="screen arena" id="s-arena">
+    <div class="half h1" id="ar1"><span class="an"></span><span class="as"></span><div class="pz"></div></div>
+    <div class="half h0" id="ar0"><span class="an"></span><span class="as"></span><div class="pz"></div></div>
+    <canvas id="ar-cv" hidden></canvas>
+    <button class="ax" id="ar-x" aria-label="Quit this game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Quit?</span></button>
+  </section>
+
+  <section class="screen" id="s-prize">
+    <div class="top"><b id="p-name"></b><span></span></div>
+    <div class="slot" id="p-slot"></div>
+    <p class="hintline" id="p-hint"></p>
+    <div class="acts" id="p-acts"></div>
+  </section>
+
+  <section class="screen" id="s-end">
+    <div class="page">
+      <h2 id="e-title"></h2>
+      <div class="board" id="e-board"></div>
+      <p class="small" id="e-all"></p>
+      <ul class="rlist" id="e-list"></ul>
+      <div class="acts col"><button class="pri big" id="e-again">Play again</button><button class="big" id="e-home">Home</button></div>
+    </div>
+  </section>
+</main>
+
+<div aria-hidden="true" style="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0"><label id="haptl"><input type="checkbox" switch tabindex="-1"></label></div>
+
+<script src="cards.js"></script>
+<script src="sound.js"></script>
+<script src="seals.js"></script>
+<script src="games.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

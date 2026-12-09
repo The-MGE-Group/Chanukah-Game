@@ -1,0 +1,212 @@
+/* Unsealed Duels: play a split-screen mini game, the winner tears open a prize pack. */
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+let seal = null;
+
+const KEY = "unsealed.v3";
+let S = { names: ["", ""], played: [], match: null, total: [0, 0] };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.names)) S = Object.assign(S, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const name = p => S.names[p];
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === "s-" + id));
+  document.body.dataset.screen = id;
+}
+const card = (cls, top, body, foot = "") => `<article class="card ${cls}"><div class="t"><span>${top}</span></div>${body}<div class="f">${foot}</div></article>`;
+
+/* ---------- home ---------- */
+function home() {
+  $("#n1").value = S.names[0]; $("#n2").value = S.names[1];
+  const m = S.match, r = $("#resume");
+  r.hidden = !(m && m.n > 0);
+  if (!r.hidden) r.textContent = `Continue · ${name(0)} ${m.wins[0]} – ${m.wins[1]} ${name(1)}`;
+  r.classList.toggle("pri", !r.hidden); $("#start").classList.toggle("pri", r.hidden);
+  $("#start").textContent = r.hidden ? "Start" : "New game";
+  if (!r.hidden) r.after($("#start"));
+  show("home");
+}
+$("#resume").addEventListener("click", () => {
+  Object.assign(DU, S.match); DU.last = -1; DU.n = DU.wins[0] + DU.wins[1]; Snd.tap(); next();
+});
+$("#start").addEventListener("click", () => {
+  const a = $("#n1").value.trim(), b = $("#n2").value.trim();
+  if (!a) return $("#n1").focus(); if (!b) return $("#n2").focus();
+  if (a !== S.names[0] || b !== S.names[1]) S.total = [0, 0];
+  S.names = [a, b]; save(); Snd.tap(); start();
+});
+$("#home").addEventListener("click", home);
+$("#e-home").addEventListener("click", home);
+
+/* ---------- duels ---------- */
+const DU = { n: 0, wins: [0, 0], prizes: [], g: null, last: -1 };
+function start() { DU.n = 0; DU.wins = [0, 0]; DU.prizes = []; DU.last = -1; next(); }
+/* the match survives reloads and app switches */
+function keep() { S.match = { n: DU.n, wins: DU.wins.slice(), prizes: DU.prizes.slice() }; save(); }
+function scoreboard() {
+  const w = DU.wins, p = DU.last, lead = w[0] === w[1] ? -1 : (w[0] > w[1] ? 0 : 1);
+  const chip = q => {
+    const roll = q === p ? `<span class="roll"><b>${w[q] - 1}</b><b>${w[q]}</b></span>` : `<span class="roll"><b>${w[q]}</b></span>`;
+    return `<span class="chip c${q}${q === lead && q !== p ? " lead" : ""}"><i></i><span class="nm">${esc(name(q))}</span><span class="num">${roll}</span><span class="plus">+1</span></span>`;
+  };
+  const el = $("#d-score"); el.innerHTML = chip(0) + chip(1);
+  if (p < 0) return;
+  DU.last = -1;
+  const c = el.querySelector(".c" + p);
+  setTimeout(() => {
+    c.classList.add("bump"); if (p === lead) c.classList.add("lead");
+    Snd.stamp(); hap("tick");
+  }, 450);
+}
+function draw() {
+  let fresh = Games.LIST.filter(g => !S.played.includes(g.k));
+  if (!fresh.length) { S.played = []; fresh = Games.LIST.filter(g => g.k !== (DU.g && DU.g.k)); }
+  const g = rnd(fresh); S.played.push(g.k); save(); return g;
+}
+function next() {
+  const g = DU.g = draw(); DU.n++;
+  show("duel");
+  $("#d-n").textContent = `Round ${DU.n}`;
+  scoreboard(); keep();
+  const slot = $("#d-slot"); slot.className = "slot"; slot.dataset.open = "1";
+  slot.innerHTML = card(`k-duel app fx-${g.fx}" style="--c0:${g.c[0]};--c1:${g.c[1]}`, "", `<div><div class="h">${esc(g.t)}</div><p class="s">${esc(g.d)}</p></div>`, `<span>${esc(name(1))} on top</span><span>${esc(name(0))} on bottom</span>`);
+  slot.querySelector(".card").classList.add("pop");
+}
+$("#d-play").addEventListener("click", () => { Snd.tap(); arena(DU.g.k, won); });
+$("#d-end").addEventListener("click", end);
+
+/* ---------- arena effects ---------- */
+function confetti(h) {
+  const box = document.createElement("div"); box.className = "confetti";
+  const cols = ["#fff", "#ffd23f", "#7cf0c5", "#ff9ad5", "#9ec5ff"];
+  for (let i = 0; i < 46; i++) {
+    const b = document.createElement("i"), a = Math.random() * Math.PI * 2, v = 90 + Math.random() * 190;
+    b.style.background = cols[i % cols.length];
+    b.style.setProperty("--x", Math.cos(a) * v + "px"); b.style.setProperty("--y", Math.sin(a) * v - 60 + "px");
+    b.style.setProperty("--r", (Math.random() * 720 - 360) + "deg"); b.style.animationDelay = Math.random() * 80 + "ms";
+    box.appendChild(b);
+  }
+  h.appendChild(box); setTimeout(() => box.remove(), 1700);
+}
+[$("#ar0"), $("#ar1")].forEach((h, p) => {
+  const cd = document.createElement("div"); cd.className = "cdn"; cd.setAttribute("aria-hidden", "true"); h.appendChild(cd);
+  h.addEventListener("pointerdown", e => {
+    const r = h.getBoundingClientRect(); let x = e.clientX - r.left, y = e.clientY - r.top;
+    if (p === 1) { x = r.width - x; y = r.height - y; }
+    const d = document.createElement("span"); d.className = "rip"; d.style.left = x + "px"; d.style.top = y + "px";
+    d.addEventListener("animationend", () => d.remove()); h.appendChild(d);
+  }, true);
+});
+
+/* ---------- arena engine ---------- */
+function arena(kind, done) {
+  show("arena");
+  const A = $("#s-arena"), H = [$("#ar0"), $("#ar1")], cv = $("#ar-cv");
+  const th = Games.LIST.find(g => g.k === kind);
+  A.className = "screen on arena fx-" + th.fx;
+  A.style.setProperty("--c0", th.c[0]); A.style.setProperty("--c1", th.c[1]);
+  H.forEach((h, p) => {
+    h.className = "half h" + p; h.style.flexBasis = ""; h.style.backgroundImage = ""; h.onpointerdown = h.onpointerup = h.onpointercancel = null;
+    h.querySelectorAll(".confetti,.rip").forEach(x => x.remove());
+    h.querySelector(".an").textContent = name(p); h.querySelector(".as").textContent = ""; h.querySelector(".pz").innerHTML = ""; h.querySelector(".pz").className = "pz";
+  });
+  cv.hidden = true;
+  let live = true; const timers = [], ends = [];
+  const c = {
+    A, H,
+    alive: () => live,
+    zone: p => H[p].querySelector(".pz"),
+    say: (p, t) => { const el = H[p].querySelector(".as"); if (el.textContent === t) return; el.textContent = t; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); },
+    big: t => H.forEach(h => { const el = h.querySelector(".cdn"); el.textContent = t; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }),
+    both: t => { c.say(0, t); c.say(1, t); },
+    after: (ms, fn) => { timers.push(setTimeout(() => { if (live) fn(); }, ms)); },
+    onEnd: fn => ends.push(fn),
+    canvas: () => { cv.hidden = false; return cv; },
+    tapHalf: fn => H.forEach((h, p) => { h.onpointerdown = e => { if (e.target.closest("button")) return; e.preventDefault(); if (live) fn(p); }; }),
+    press: (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (live) fn(); }),
+    countdown: then => {
+      let n = 3; c.big(String(n)); c.both(""); Snd.tap();
+      const step = () => { n--; if (n > 0) { c.big(String(n)); Snd.tap(); c.after(650, step); } else { c.big("Go"); Snd.chime(); then(); } };
+      c.after(650, step);
+    },
+    win: (w, msg) => {
+      if (!live) return; live = false;
+      timers.forEach(clearTimeout); ends.forEach(f => f());
+      A.classList.remove("wait", "go");
+      H.forEach(h => { h.onpointerdown = h.onpointerup = h.onpointercancel = null; });
+      confetti(H[w]);
+      c.say(w, msg || "You win"); c.say(1 - w, "");
+      H[w].classList.add("win"); H[1 - w].classList.add("lose");
+      Snd.win(); hap("heavy");
+      setTimeout(() => { cv.hidden = true; done(w); }, 1600);
+    }
+  };
+  /* X: tap once to arm, again to leave. No point is given and the round can be replayed. */
+  const x = $("#ar-x"); x.classList.remove("arm"); clearTimeout(x._t);
+  x.onclick = () => {
+    if (!live) return;
+    if (!x.classList.contains("arm")) { x.classList.add("arm"); Snd.tap(); x._t = setTimeout(() => x.classList.remove("arm"), 2500); return; }
+    live = false; clearTimeout(x._t); x.classList.remove("arm");
+    timers.forEach(clearTimeout); ends.forEach(f => f());
+    H.forEach(h => { h.onpointerdown = h.onpointerup = h.onpointercancel = null; });
+    cv.hidden = true; Snd.whoosh(); show("duel");
+  };
+  Games.run[kind](c);
+}
+
+/* ---------- prize ---------- */
+function won(p) {
+  DU.wins[p]++; DU.last = p; S.total[p]++;
+  const prize = Math.random() < 0.2 ? rnd(PRIZES.filter(x => x.r)) : rnd(PRIZES.filter(x => !x.r));
+  DU.prizes.push({ p, t: prize.t }); keep();
+  show("prize");
+  $("#p-name").textContent = `${name(p)} wins`;
+  $("#p-hint").textContent = "Tear it open";
+  $("#p-acts").innerHTML = `<button id="p-open">Open</button>`;
+  $("#p-open").onclick = () => seal && seal.open();
+  const slot = $("#p-slot"); slot.className = "slot"; slot.dataset.open = "";
+  slot.innerHTML = card(prize.r ? "k-wild" : "k-prize", prize.r ? "Rare prize" : "Prize", `<div><div class="h">${esc(prize.t)}</div></div>`, `<span>For ${esc(name(p))}</span><span>From ${esc(name(1 - p))}</span>`);
+  const cover = rnd(["pack", "scratch", "scratch", "peel", "peel"]);
+  const finish = () => {
+    if (prize.r) Snd.win();
+    $("#p-hint").textContent = "";
+    $("#p-acts").innerHTML = `<button class="pri full big" id="p-next">Next round</button><button class="full" id="p-end">Done</button>`;
+    $("#p-next").onclick = () => { Snd.tap(); next(); };
+    $("#p-end").onclick = end;
+  };
+  const inside = { pack: "1 prize inside", scratch: "1 scratch card inside", peel: "1 sticker card inside" }[cover];
+  /* scratch or sticker cards ride inside the pack already covered */
+  let inner = null;
+  if (cover !== "pack") inner = Seals[cover](slot.querySelector(".card"), prize.r ? "Rare" : "Prize", () => { slot.dataset.open = "1"; setTimeout(finish, 300); });
+  seal = Seals.sleeve(slot, "Prize", () => {
+    if (!inner) return setTimeout(finish, 300);
+    seal = inner; slot.dataset.open = "";
+    $("#p-hint").textContent = cover === "scratch" ? "Scratch it off" : "Peel from the corner";
+    $("#p-acts").innerHTML = `<button id="p-open">${cover === "scratch" ? "Scratch" : "Peel"}</button>`;
+    $("#p-open").onclick = () => seal && seal.open();
+  }, { pack: true, top: esc(name(p)), bottom: prize.r ? "Something rare inside" : inside });
+}
+
+/* ---------- end ---------- */
+function end() {
+  show("end"); Snd.win();
+  const sc = DU.wins;
+  $("#e-title").textContent = sc[0] === sc[1] ? "Tie." : `${name(sc[0] > sc[1] ? 0 : 1)} wins the night.`;
+  S.match = null; save();
+  $("#e-all").textContent = `All time: ${name(0)} ${S.total[0]} · ${name(1)} ${S.total[1]}`;
+  $("#e-board").innerHTML = [0, 1].map(p => `<div class="pl-card c${p}"><span class="nm">${esc(name(p))}</span><span class="sc">${sc[p]}</span></div>`).join("");
+  $("#e-list").innerHTML = DU.prizes.map(x => `<li class="miss"><span class="qq">${esc(name(x.p))}</span><span class="aa">${esc(x.t)}</span></li>`).join("");
+}
+$("#e-again").addEventListener("click", () => { Snd.tap(); start(); });
+
+/* ---------- sound ---------- */
+const SND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const SND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6m0-6-5 6"/></svg>';
+const sndUI = () => { $("#sndBtn").innerHTML = Snd.on ? SND_ON : SND_OFF; $("#sndBtn").setAttribute("aria-label", Snd.on ? "Sound on" : "Sound off"); };
+$("#sndBtn").addEventListener("click", () => { Snd.toggle(); sndUI(); });
+
+Seals.tilt($("#p-slot"));
+sndUI(); home();
+}
