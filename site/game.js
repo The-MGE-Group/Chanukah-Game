@@ -20,20 +20,19 @@ const card = (cls, top, body, foot = "") => `<article class="card ${cls}"><div c
 /* ---------- home ---------- */
 function home() {
   $("#n1").value = S.names[0]; $("#n2").value = S.names[1];
-  const m = S.match, r = $("#resume");
-  r.hidden = !(m && m.n > 0);
-  if (!r.hidden) r.textContent = "Continue";
-  const hs = $("#hscore"); hs.hidden = r.hidden;
-  if (!r.hidden) {
-    const w = m.wins, lead = w[0] === w[1] ? -1 : (w[0] > w[1] ? 0 : 1);
-    const chip = q => `<span class="chip c${q}${q === lead ? " lead" : ""}"><i></i><span class="nm">${esc(name(q))}</span><span class="num"><span class="roll"><b>${w[q]}</b></span></span></span>`;
-    hs.innerHTML = `<span class="hs-l">Game in progress</span><div class="sb">${chip(0)}${chip(1)}</div>`;
-  }
-  r.classList.toggle("pri", !r.hidden); $("#start").classList.toggle("pri", r.hidden);
-  $("#start").textContent = r.hidden ? "Start" : "New game";
-  if (!r.hidden) r.after($("#start"));
+  const m = S.match, r = $("#resume"), live = !!(m && m.n > 0);
+  r.hidden = !live;
+  r.textContent = live ? `Continue round ${m.n + 1}` : "";
+  $("#start").textContent = live ? "New game" : "Start";
+  $("#start").classList.toggle("pri", !live);
+  $("#tag").textContent = live ? "Game in progress" : "Two players, one phone. Win the round, open the prize.";
+  $("#tag").classList.toggle("live", live);
+  [$("#s1"), $("#s2")].forEach((el, q) => { el.textContent = live ? m.wins[q] : ""; el.classList.toggle("lead", live && m.wins[q] > m.wins[1 - q]); });
+  document.querySelector(".versus").classList.toggle("live", live);
   show("home");
 }
+$("#n1").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#n2").focus(); } });
+$("#n2").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); ($("#resume").hidden ? $("#start") : $("#resume")).click(); } });
 $("#resume").addEventListener("click", () => {
   Object.assign(DU, S.match); DU.last = -1; DU.n = DU.wins[0] + DU.wins[1]; Snd.tap(); next();
 });
@@ -189,7 +188,7 @@ function won(p) {
   seal = Seals.sleeve(slot, "Prize", () => {
     if (!inner) return setTimeout(finish, 300);
     seal = inner; slot.dataset.open = "";
-    $("#p-hint").textContent = cover === "scratch" ? "Scratch it off" : "Peel from the corner";
+    $("#p-hint").textContent = "";
     $("#p-acts").innerHTML = `<button id="p-open">${cover === "scratch" ? "Scratch" : "Peel"}</button>`;
     $("#p-open").onclick = () => seal && seal.open();
   }, { pack: true, top: esc(name(p)), bottom: prize.r ? "Something rare inside" : inside });
