@@ -266,28 +266,63 @@ const menorah = cls => {
 };
 const fill = (t, p) => esc(t || "").replace(/\{from\}/g, esc(name(1 - p))).replace(/\{to\}/g, esc(name(p)));
 
-const MUG = "M34 52H126Q142 70 130 88Q143 106 130 124Q146 150 128 176Q126 180 120 180H40Q34 180 32 176Q14 150 30 124Q17 106 30 88Q18 70 34 52Z";
-/* the mug: white ribbed body in three soft bulges, dark green lid and chunky handle, green wordmark low on the front */
-const tumbler = () => `<svg class="stn-cup" viewBox="0 0 180 190" aria-hidden="true">
+/* the mug, drawn to match the real one: off-white body in two soft bulges over a straight base,
+   thick green lid with the sip slider, chunky green loop handle, and the wordmark wrapping round
+   the cylinder so only the front letters face you. Seen slightly from above, lit from the top left. */
+const tumbler = () => {
+  const cx = 86, k = 0.13, R = 71;
+  const f = n => n.toFixed(1);
+  const X = r => f(cx + r), XL = r => f(cx - r);
+  const body = `M${X(70)} 52Q${X(78)} 70 ${X(68)} 89Q${X(80)} 108 ${X(68.5)} 128Q${X(72)} 133 ${X(71)} 142L${X(71)} 212Q${X(71)} 222 ${X(63)} 222`
+    + `A63 ${f(63 * k)} 0 0 1 ${XL(63)} 222Q${XL(71)} 222 ${XL(71)} 212L${XL(71)} 142Q${XL(72)} 133 ${XL(68.5)} 128Q${XL(80)} 108 ${XL(68)} 89Q${XL(78)} 70 ${XL(70)} 52`
+    + `A70 ${f(70 * k)} 0 0 1 ${X(70)} 52Z`;
+  /* a band of the body between two rings (front arcs), for the light on each bulge */
+  const band = (ya, ra, yb, rb, id) => `<path fill="url(#${id})" d="M${XL(95)} ${ya}L${XL(ra)} ${ya}A${ra} ${f(ra * k)} 0 0 0 ${X(ra)} ${ya}L${X(95)} ${ya}L${X(95)} ${yb}L${X(rb)} ${yb}A${rb} ${f(rb * k)} 0 0 1 ${XL(rb)} ${yb}L${XL(95)} ${yb}Z"/>`;
+  const ring = (y, r) => `<path d="M${XL(r)} ${y}A${r} ${f(r * k)} 0 0 0 ${X(r)} ${y}" fill="none" stroke="rgba(60,72,66,.38)" stroke-width="3" filter="url(#stn-soft)"/>`
+    + `<path d="M${XL(r)} ${y + 3}A${r} ${f(r * k)} 0 0 0 ${X(r)} ${y + 3}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.6" filter="url(#stn-soft)"/>`;
+  /* the wordmark on the cylinder: each letter placed by its angle, squeezed by cos, riding the ellipse */
+  let word = "";
+  [..."STARBUCKS"].forEach((ch, i) => {
+    const t = (-54 + (i - 5) * 33) * Math.PI / 180;
+    if (Math.abs(t) > 1.45) return;
+    const x = cx + R * Math.sin(t), y = 203 - k * R * (1 - Math.cos(t)), rot = -Math.atan(k * Math.tan(t)) * 180 / Math.PI;
+    word += `<text transform="translate(${f(x)} ${f(y)}) skewY(${f(rot)}) scale(${Math.cos(t).toFixed(3)} 1)" text-anchor="middle">${ch}</text>`;
+  });
+  /* the lid: a soft cushion, its sides rounding in at the top and at the bottom */
+  const lid = `M${XL(73)} 16Q${XL(79)} 17 ${XL(79)} 26V42Q${XL(79)} 50 ${XL(73)} 51A73 ${f(73 * k)} 0 0 0 ${X(73)} 51Q${X(79)} 50 ${X(79)} 42V26Q${X(79)} 17 ${X(73)} 16Z`;
+  return `<svg class="stn-cup" viewBox="0 0 228 240" aria-hidden="true">
   <defs>
-    <linearGradient id="stn-white" x1="0" x2="1"><stop offset="0" stop-color="#c9cfcc"/><stop offset=".22" stop-color="#f4f6f5"/><stop offset=".45" stop-color="#ffffff"/><stop offset=".8" stop-color="#e3e7e5"/><stop offset="1" stop-color="#b9c0bc"/></linearGradient>
-    <linearGradient id="stn-green" x1="0" x2="1"><stop offset="0" stop-color="#1f4a32"/><stop offset=".35" stop-color="#3a7a55"/><stop offset=".6" stop-color="#2d6545"/><stop offset="1" stop-color="#173826"/></linearGradient>
-    <linearGradient id="stn-lidv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.22)"/><stop offset=".5" stop-color="rgba(255,255,255,0)"/><stop offset="1" stop-color="rgba(0,0,0,.25)"/></linearGradient>
-    <clipPath id="stn-body"><path d="${MUG}"/></clipPath>
+    <linearGradient id="stn-cyl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".08" stop-color="#000" stop-opacity=".09"/><stop offset=".2" stop-color="#000" stop-opacity=".02"/><stop offset=".36" stop-color="#fff" stop-opacity=".2"/><stop offset=".52" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".01"/><stop offset=".88" stop-color="#000" stop-opacity=".09"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+    <linearGradient id="stn-g" x1="0" x2="1"><stop offset="0" stop-color="#1c4530"/><stop offset=".3" stop-color="#3d8459"/><stop offset=".55" stop-color="#2f6c49"/><stop offset="1" stop-color="#173a28"/></linearGradient>
+    <linearGradient id="stn-lv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+    <linearGradient id="stn-b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".18" stop-color="#fff" stop-opacity=".1"/><stop offset=".42" stop-color="#fff" stop-opacity=".3"/><stop offset=".8" stop-color="#000" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+    <linearGradient id="stn-b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset=".4" stop-color="#fff" stop-opacity=".28"/><stop offset=".8" stop-color="#000" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+    <linearGradient id="stn-b3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".12" stop-color="#fff" stop-opacity=".08"/><stop offset=".85" stop-color="#000" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+    <filter id="stn-soft" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="1"/></filter>
+    <clipPath id="stn-body"><path d="${body}"/></clipPath>
   </defs>
-  <path d="M126 66c40-4 46 12 45 44s-6 50-45 48" fill="none" stroke="url(#stn-green)" stroke-width="15" stroke-linecap="round"/>
-  <path d="M128 63c34-2 40 12 39 40" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="${MUG}" fill="url(#stn-white)"/>
-  <g clip-path="url(#stn-body)">
-    <path d="M24 88c20 6 92 6 112 0M24 124c20 6 92 6 112 0" fill="none" stroke="rgba(60,75,68,.28)" stroke-width="3"/>
-    <path d="M24 86c20 6 92 6 112 0M24 122c20 6 92 6 112 0" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.2"/>
-    <text x="80" y="163" text-anchor="middle" textLength="98" lengthAdjust="spacingAndGlyphs" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="21" fill="#2d6545">STARBUCKS</text>
-    <rect class="stn-shine" x="-30" y="40" width="22" height="150" transform="skewX(-14)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M${X(62)} 50H${X(102)}Q${X(126)} 50 ${X(126)} 74V112Q${X(126)} 138 ${X(100)} 138H${X(62)}" stroke="#2a6343" stroke-width="16"/>
+    <path d="M${X(64)} 53H${X(102)}Q${X(123)} 53 ${X(123)} 74V112Q${X(123)} 135 ${X(100)} 135H${X(64)}" stroke="#14321f" stroke-opacity=".45" stroke-width="6" transform="translate(2 4)"/>
+    <path d="M${X(64)} 47H${X(101)}Q${X(122)} 47 ${X(122)} 70" stroke="#6fb08a" stroke-opacity=".55" stroke-width="3.5"/>
   </g>
-  <rect x="22" y="20" width="116" height="36" rx="15" fill="url(#stn-green)"/>
-  <rect x="22" y="20" width="116" height="36" rx="15" fill="url(#stn-lidv)"/>
-  <ellipse cx="80" cy="21.5" rx="26" ry="4" fill="#e9eeec"/>
+  <path d="${body}" fill="#eeeee8"/>
+  <g clip-path="url(#stn-body)">
+    ${band(48, 70, 89, 68, "stn-b1")}${band(89, 68, 128, 68.5, "stn-b2")}${band(128, 68.5, 228, 63, "stn-b3")}
+    ${ring(89, 68)}${ring(128, 68.5)}
+    <g fill="#2e6847" font-family="'Avenir Next','Avenir','Futura','Montserrat','Helvetica Neue',Arial,sans-serif" font-weight="800" font-size="56">${word}</g>
+    <rect x="0" y="40" width="228" height="200" fill="url(#stn-cyl)" transform="translate(${cx - 74} 0) scale(${148 / 228} 1)"/>
+  </g>
+  <path d="${lid}" fill="url(#stn-g)"/>
+  <path d="${lid}" fill="url(#stn-lv)"/>
+  <ellipse cx="${cx}" cy="16" rx="73" ry="9.5" fill="#3a7b55"/>
+  <ellipse cx="${cx}" cy="16.8" rx="68" ry="7.8" fill="#336f4c"/>
+  <path d="M${XL(74)} 17A74 10 0 0 0 ${X(74)} 17" fill="none" stroke="#86c4a0" stroke-opacity=".45" stroke-width="2" filter="url(#stn-soft)"/>
+  <ellipse cx="${cx + 4}" cy="12.5" rx="20" ry="4.2" fill="#24543a"/>
+  <rect x="${cx - 8}" y="8" width="26" height="7" rx="3.5" fill="#f3f3ee"/>
+  <rect x="${cx - 8}" y="12" width="26" height="3" rx="1.5" fill="#000" fill-opacity=".1"/>
 </svg>`;
+};
 
 function giftCard(g, p) {
   const foot = `<span>For ${esc(name(p))}</span><span>From ${esc(name(1 - p))}</span>`;
@@ -307,7 +342,7 @@ function giftCard(g, p) {
       ? `<img class="stn-photo" src="${esc(g.img)}" alt="Starbucks Stanley">`
       : tumbler();
     return `<article class="card k-sbux k-stanley">
-      <div class="sbx-head"><span class="sbx-wm">Starbucks</span><div class="h">${fill(g.t, p)}</div>${g.s ? `<p class="s">${fill(g.s, p)}</p>` : ""}</div>
+      <div class="sbx-head"><img class="stn-wmk" src="starbucks-logo.png" alt=""><span class="sbx-wm"><img class="stn-logo" src="starbucks-logo.png" alt="">Starbucks</span><div class="h">${fill(g.t, p)}</div>${g.s ? `<p class="s">${fill(g.s, p)}</p>` : ""}</div>
       <div class="stn-stage"><span class="stn-glow"></span>${cup}<span class="stn-shadow"></span></div>
       <div class="f">${foot}</div>
     </article>`;
