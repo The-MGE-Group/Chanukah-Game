@@ -418,14 +418,16 @@ h1{letter-spacing:-.055em}
 .hc-i{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:rgba(255,255,255,.92)}
 .hc-b .hc-i{border-radius:22%;rotate:45deg;width:22%}
 .hc-a .hc-i,.hc-b .hc-i{display:none}
-.hc-c{z-index:2;transform:translateY(-3%);filter:drop-shadow(0 20px 22px rgba(0,0,0,.32)) drop-shadow(0 2px 3px rgba(0,0,0,.18))}
-.hc-f{position:absolute;inset:0;border-radius:inherit;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:11% 12%;text-align:start;clip-path:polygon(0 0,100% 0,100% 77%,72% 100%,0 100%)}
+.hc-c{--pf:calc(var(--hh) * .2);z-index:2;transform:translateY(-3%);filter:drop-shadow(0 20px 22px rgba(0,0,0,.32)) drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.hc-f{position:absolute;inset:0;border-radius:inherit;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:11% 12%;text-align:start;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--pf)),calc(100% - var(--pf)) 100%,0 100%)}
 .hc-f::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 46%,transparent 60%);pointer-events:none}
 .hc-f .crinkle{opacity:.24}
 .hc-t{position:relative;font:600 calc(var(--hh) * .155)/1 var(--display);letter-spacing:-.045em}
 .hc-s{position:relative;font-size:calc(var(--hh) * .058);opacity:.7;margin-top:4%}
-.hc-flap{position:absolute;right:0;bottom:0;width:28%;height:23%;clip-path:polygon(0 100%,100% 0,0 0);background:linear-gradient(135deg,#f9f6f0 20%,#e2ddd3 60%,#c9c3b8);border-top-left-radius:30%}
-.hc-flap::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,#ffd9e8,#cfeeff 35%,#e6ffd4 55%,#fff0c9 75%);opacity:.35;mix-blend-mode:multiply}
+.hc-flap{position:absolute;right:0;bottom:0;width:var(--pf);height:var(--pf);filter:drop-shadow(-1.5px -1px 2.5px rgba(0,0,0,.4))}
+.hc-flap::before,.hc-flap::after{content:"";position:absolute;inset:0;clip-path:polygon(0 100%,100% 0,0 0);border-top-left-radius:calc(var(--hh) * .085)}
+.hc-flap::before{background:linear-gradient(135deg,#fbf9f4 15%,#ebe6dc 55%,#cbc4b7 92%)}
+.hc-flap::after{background:linear-gradient(112deg,#ffd9e8,#cfeeff 35%,#e6ffd4 55%,#fff0c9 75%);opacity:.3;mix-blend-mode:multiply}
 @media (hover:hover){.hero:hover .hc-a{transform:rotate(-17deg) translateX(-20%)}.hero:hover .hc-b{transform:rotate(17deg) translateX(20%)}.hero:hover .hc-c{transform:translateY(-6%)}}
 
 /* the two players, coloured like their half of the arena */
