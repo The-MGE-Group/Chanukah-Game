@@ -16,7 +16,7 @@
      Its own coloured pack, peel sticker, then the drawing pops up with sparkles.
      img: optional photo to show instead of the drawing. */
 window.GIFTS = [
-  { id: "starbucks-1b", kind: "starbucks", open: "scratch", amount: 10, img: "",
+  { id: "starbucks-1b", kind: "starbucks", amount: 10, img: "",
     t: "A gift for you", list: "$10 Starbucks gift card" },
   { id: "reeses-1", kind: "item", art: "reeses", open: "scratch",
     t: "Sweet win.", list: "Reese's Pieces" },
