@@ -41,15 +41,22 @@
 <main>
   <section class="screen on" id="s-home">
     <div class="intro">
-      <h1>Unsealed</h1>
-      <p class="tag">Mini games for two. Win a round, open a prize.</p>
-      <div class="hscore" id="hscore" hidden></div>
-      <div class="names">
-        <label class="fl">Player 1<input type="text" id="n1" maxlength="14" placeholder="Name"></label>
-        <label class="fl">Player 2<input type="text" id="n2" maxlength="14" placeholder="Name"></label>
+      <div class="hero" aria-hidden="true">
+        <div class="hc hc-a"><span class="hc-i"></span></div>
+        <div class="hc hc-b"><span class="hc-i"></span></div>
+        <div class="hc hc-c"><div class="hc-f foilbg"><span class="crinkle"></span><span class="hc-t">Prize</span><span class="hc-s">Win to open</span></div><span class="hc-flap"></span></div>
       </div>
-      <button class="pri big" id="start" style="margin-top:20px">Start</button>
-      <button class="big" id="resume" hidden style="margin-top:10px"></button>
+      <h1>Unsealed</h1>
+      <p class="tag" id="tag">Two players, one phone. Win the round, open the prize.</p>
+      <div class="versus">
+        <label class="pl p0"><span class="pl-l">Player 1</span><b class="pl-s" id="s1"></b><input type="text" id="n1" maxlength="14" placeholder="Name" autocomplete="off" autocapitalize="words" enterkeyhint="next"></label>
+        <span class="vs" aria-hidden="true">vs</span>
+        <label class="pl p1"><span class="pl-l">Player 2</span><b class="pl-s" id="s2"></b><input type="text" id="n2" maxlength="14" placeholder="Name" autocomplete="off" autocapitalize="words" enterkeyhint="go"></label>
+      </div>
+      <div class="go">
+        <button class="pri big" id="resume" hidden></button>
+        <button class="pri big" id="start">Start</button>
+      </div>
     </div>
   </section>
 
