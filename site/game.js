@@ -226,7 +226,8 @@ function won(p) {
   if (DU.sw[p] < 2) { keep(); return next(); }
   const score = DU.sw.slice();
   DU.wins[p]++; S.total[p]++; DU.sn++; DU.sw = [0, 0]; DU.last = -1;
-  const gift = (window.GIFTS || []).find(g => g.for === p && !S.gifts[g.id]);
+  /* a gift with "for" belongs to that player only; the rest go to whoever wins the set */
+  const gift = (window.GIFTS || []).find(g => (g.for == null || g.for === p) && !S.gifts[g.id]);
   if (gift) return giftPrize(p, gift, score);
   setWon(p, score);
 }
@@ -258,7 +259,7 @@ const menorah = cls => {
 const fill = (t, p) => esc(t || "").replace(/\{from\}/g, esc(name(1 - p))).replace(/\{to\}/g, esc(name(p)));
 
 function giftCard(g, p) {
-  const foot = `<span>For ${esc(name(p))}</span><span>From ${esc(name(1 - p))}</span>`;
+  const foot = g.for == null ? `<span>Won by ${esc(name(p))}</span>` : `<span>For ${esc(name(p))}</span><span>From ${esc(name(1 - p))}</span>`;
   if (g.kind === "starbucks") {
     const face = g.img
       ? `<div class="sbx-card photo" style="background-image:url('${esc(g.img)}')"></div>`

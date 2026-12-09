@@ -1,7 +1,8 @@
 /* The gifts, and the only prizes. The game is played in sets, best of three.
-   Whoever takes a set opens their next unopened gift, in the order listed here.
+   Whoever takes a set opens the next unopened gift in this list that they can have:
+   one with "for" is that player's alone (the Hanukkah gifts); one without goes to whoever wins.
    If they have none left, the set is just counted.
-   for: 0 = Player 1 (left name box), 1 = Player 2 (right name box).
+   for: 0 = Player 1 (left name box), 1 = Player 2 (right name box). Leave it out for an open gift.
    In the text, {to} is the winner and {from} is the other player.
    Changing either name on the home screen re-arms every gift. So does a new id.
 
@@ -13,16 +14,16 @@
      Its own coloured pack, peel sticker, then the drawing pops up with sparkles.
      img: optional photo to show instead of the drawing. */
 window.GIFTS = [
-  { id: "starbucks-1b", for: 1, kind: "starbucks", amount: 10, img: "",
-    t: "A gift for you", list: "$10 Starbucks gift card from {from}" },
-  { id: "reeses-1", for: 1, kind: "item", art: "reeses",
-    t: "Sweet win.", list: "Reese's Pieces from {from}" },
+  { id: "starbucks-1b", kind: "starbucks", amount: 10, img: "",
+    t: "A gift for you", list: "$10 Starbucks gift card" },
+  { id: "reeses-1", kind: "item", art: "reeses",
+    t: "Sweet win.", list: "Reese's Pieces" },
   { id: "hanukkah-1b", for: 0, kind: "hanukkah",
     t: "{from}, go get it.", s: "{to}, close your eyes. Your Hanukkah gift is on its way.", list: "Hanukkah gift from {from}" },
   { id: "hanukkah-2b", for: 1, kind: "hanukkah",
     t: "{from}, go get it.", s: "{to}, close your eyes. Your Hanukkah gift is on its way.", list: "Hanukkah gift from {from}" },
-  { id: "cable-1", for: 1, kind: "item", art: "cable",
-    t: "Fully charged.", list: "USB-C charging cable from {from}" },
-  { id: "mug-1", for: 1, kind: "item", art: "mug",
-    t: "Sip on this.", list: "Starbucks mug from {from}" }
+  { id: "cable-1", kind: "item", art: "cable",
+    t: "Fully charged.", list: "USB-C charging cable" },
+  { id: "mug-1", kind: "item", art: "mug",
+    t: "Sip on this.", list: "Starbucks mug" }
 ];
