@@ -14,13 +14,13 @@
      Its own coloured pack, peel sticker, then the drawing pops up with sparkles.
      img: optional photo to show instead of the drawing. */
 window.GIFTS = [
-  { id: "starbucks-1b", kind: "starbucks", amount: 10, img: "",
+  { id: "starbucks-2", kind: "starbucks", amount: 10, img: "",
     t: "A gift for you", list: "$10 Starbucks gift card" },
   { id: "reeses-1", kind: "item", art: "reeses",
     t: "Sweet win.", list: "Reese's Pieces" },
-  { id: "hanukkah-1b", for: 0, kind: "hanukkah",
+  { id: "hanukkah-1c", for: 0, kind: "hanukkah",
     t: "{from}, go get it.", s: "{to}, close your eyes. Your Hanukkah gift is on its way.", list: "Hanukkah gift from {from}" },
-  { id: "hanukkah-2b", for: 1, kind: "hanukkah",
+  { id: "hanukkah-2c", for: 1, kind: "hanukkah",
     t: "{from}, go get it.", s: "{to}, close your eyes. Your Hanukkah gift is on its way.", list: "Hanukkah gift from {from}" },
   { id: "cable-1", kind: "item", art: "cable",
     t: "Fully charged.", list: "USB-C charging cable" },

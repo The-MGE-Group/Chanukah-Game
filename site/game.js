@@ -242,7 +242,8 @@ function setWon(p, score) {
   $("#p-name").textContent = `${name(p)} takes the set`;
   const slot = $("#p-slot"); slot.className = "slot"; slot.dataset.open = "1";
   slot.innerHTML = `<div class="setwon"><b>${score[p]}–${score[1 - p]}</b><span>Sets: ${esc(name(0))} ${DU.wins[0]} · ${esc(name(1))} ${DU.wins[1]}</span></div>`;
-  $("#p-hint").textContent = `No gifts left for ${name(p)}`;
+  const waiting = (window.GIFTS || []).some(g => g.for === 1 - p && !S.gifts[g.id]);
+  $("#p-hint").textContent = waiting ? `Nothing left for ${name(p)}. ${name(1 - p)}'s Hanukkah gift is still waiting.` : `No gifts left for ${name(p)}`;
   setActs();
 }
 
