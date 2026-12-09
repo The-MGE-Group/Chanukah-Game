@@ -266,24 +266,27 @@ const menorah = cls => {
 };
 const fill = (t, p) => esc(t || "").replace(/\{from\}/g, esc(name(1 - p))).replace(/\{to\}/g, esc(name(p)));
 
-/* a quencher-style tumbler: lid, straw, handle, tapered body, cupholder base, the siren on the front */
-const tumbler = () => `<svg class="stn-cup" viewBox="0 0 150 230" aria-hidden="true">
+const MUG = "M34 52H126Q142 70 130 88Q143 106 130 124Q146 150 128 176Q126 180 120 180H40Q34 180 32 176Q14 150 30 124Q17 106 30 88Q18 70 34 52Z";
+/* the mug: white ribbed body in three soft bulges, dark green lid and chunky handle, green wordmark low on the front */
+const tumbler = () => `<svg class="stn-cup" viewBox="0 0 180 190" aria-hidden="true">
   <defs>
-    <linearGradient id="stn-steel" x1="0" x2="1"><stop offset="0" stop-color="#004d33"/><stop offset=".28" stop-color="#1f9a68"/><stop offset=".42" stop-color="#7fd1ad"/><stop offset=".55" stop-color="#14855a"/><stop offset="1" stop-color="#003b27"/></linearGradient>
-    <linearGradient id="stn-lid" x1="0" x2="1"><stop offset="0" stop-color="#cfd3d1"/><stop offset=".4" stop-color="#ffffff"/><stop offset="1" stop-color="#9da3a0"/></linearGradient>
-    <clipPath id="stn-body"><path d="M24 52h82l-9 112H33z"/></clipPath>
+    <linearGradient id="stn-white" x1="0" x2="1"><stop offset="0" stop-color="#c9cfcc"/><stop offset=".22" stop-color="#f4f6f5"/><stop offset=".45" stop-color="#ffffff"/><stop offset=".8" stop-color="#e3e7e5"/><stop offset="1" stop-color="#b9c0bc"/></linearGradient>
+    <linearGradient id="stn-green" x1="0" x2="1"><stop offset="0" stop-color="#1f4a32"/><stop offset=".35" stop-color="#3a7a55"/><stop offset=".6" stop-color="#2d6545"/><stop offset="1" stop-color="#173826"/></linearGradient>
+    <linearGradient id="stn-lidv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.22)"/><stop offset=".5" stop-color="rgba(255,255,255,0)"/><stop offset="1" stop-color="rgba(0,0,0,.25)"/></linearGradient>
+    <clipPath id="stn-body"><path d="${MUG}"/></clipPath>
   </defs>
-  <rect class="stn-straw" x="70" y="2" width="7" height="44" rx="3" transform="rotate(8 73 46)"/>
-  <path d="M104 70c30 0 34 8 34 34v34c0 22-6 28-30 28h-8" fill="none" stroke="url(#stn-steel)" stroke-width="11" stroke-linecap="round"/>
-  <path d="M104 70c30 0 34 8 34 34v34c0 22-6 28-30 28h-8" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-linecap="round" transform="translate(-2 -2)"/>
-  <path d="M24 52h82l-9 112H33z" fill="url(#stn-steel)"/>
-  <g clip-path="url(#stn-body)"><rect class="stn-shine" x="-30" y="40" width="26" height="140" transform="skewX(-14)"/></g>
-  <path d="M33 164h64l-4 54c-.5 5-4 8-9 8H46c-5 0-8.5-3-9-8z" fill="url(#stn-steel)"/>
-  <path d="M33 164h64" stroke="rgba(0,0,0,.25)" stroke-width="2"/>
-  <rect x="20" y="40" width="90" height="15" rx="5" fill="url(#stn-lid)"/>
-  <rect x="26" y="33" width="78" height="9" rx="4" fill="url(#stn-lid)"/>
-  <circle cx="65" cy="106" r="22" fill="#fff"/>
-  <image href="starbucks-logo.png" x="45" y="86" width="40" height="40"/>
+  <path d="M126 66c40-4 46 12 45 44s-6 50-45 48" fill="none" stroke="url(#stn-green)" stroke-width="15" stroke-linecap="round"/>
+  <path d="M128 63c34-2 40 12 39 40" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="${MUG}" fill="url(#stn-white)"/>
+  <g clip-path="url(#stn-body)">
+    <path d="M24 88c20 6 92 6 112 0M24 124c20 6 92 6 112 0" fill="none" stroke="rgba(60,75,68,.28)" stroke-width="3"/>
+    <path d="M24 86c20 6 92 6 112 0M24 122c20 6 92 6 112 0" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.2"/>
+    <text x="80" y="163" text-anchor="middle" textLength="98" lengthAdjust="spacingAndGlyphs" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="21" fill="#2d6545">STARBUCKS</text>
+    <rect class="stn-shine" x="-30" y="40" width="22" height="150" transform="skewX(-14)"/>
+  </g>
+  <rect x="22" y="20" width="116" height="36" rx="15" fill="url(#stn-green)"/>
+  <rect x="22" y="20" width="116" height="36" rx="15" fill="url(#stn-lidv)"/>
+  <ellipse cx="80" cy="21.5" rx="26" ry="4" fill="#e9eeec"/>
 </svg>`;
 
 function giftCard(g, p) {
