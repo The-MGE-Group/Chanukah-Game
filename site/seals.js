@@ -69,8 +69,8 @@ const Seals = (() => {
       const fs = Math.round(Math.min(w * 0.09, h * 0.3));
       x.font = `600 ${fs}px "Inter Tight", system-ui, sans-serif`; x.fillText(label, w / 2, h / 2 + fs * 0.36);
     } else {
-      x.font = `600 ${Math.round(w * 0.13)}px "Inter Tight", system-ui, sans-serif`; x.fillText(label, w / 2, h / 2 - 4);
-      x.font = '500 13px "Inter Tight", sans-serif'; x.fillText("Scratch to reveal", w / 2, h / 2 + 24);
+      x.font = `600 ${Math.round(w * 0.13)}px "Inter Tight", system-ui, sans-serif`; x.fillText(label, w / 2, h / 2 + (opt.sub === "" ? w * 0.045 : -4));
+      if (opt.sub !== "") { x.font = '500 13px "Inter Tight", sans-serif'; x.fillText(opt.sub || "Scratch to reveal", w / 2, h / 2 + 24); }
     }
     let last = null, moves = 0, done = false;
     const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * w / r.width, y: (e.clientY - r.top) * h / r.height }; };
