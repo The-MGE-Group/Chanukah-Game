@@ -9,6 +9,9 @@ const KEY = "unsealed.v3";
 let S = { names: ["", ""], played: [], match: null, total: [0, 0], gifts: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.names)) S = Object.assign(S, s); } catch (e) {}
 if (/[?&]resetgifts\b/.test(location.search)) { S.gifts = {}; history.replaceState(null, "", location.pathname); }
+/* a fresh start for everyone: bump RESET to bring every gift back, zero the score and drop any game in progress */
+const RESET = 2;
+if (S.reset !== RESET) { Object.assign(S, { reset: RESET, gifts: {}, total: [0, 0], match: null }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const name = p => S.names[p];
 
@@ -225,9 +228,12 @@ function won(p) {
   DU.sw[p]++; DU.last = p;
   if (DU.sw[p] < 2) { keep(); return next(); }
   DU.wins[p]++; S.total[p]++; DU.sn++; DU.sw = [0, 0]; DU.last = -1;
-  /* a gift with "for" belongs to that player only; the rest go to whoever wins the set */
-  const gift = (window.GIFTS || []).find(g => (g.for == null || g.for === p) && !S.gifts[g.id]);
-  if (gift) return giftPrize(p, gift);
+  /* a gift with "for" belongs to that player only; the rest go to whoever wins the set.
+     If all that's left is the other player's Hanukkah gift, it opens for them now: every set ends in a gift. */
+  const left = (window.GIFTS || []).filter(g => !S.gifts[g.id]);
+  const mine = left.find(g => g.for == null || g.for === p);
+  if (mine) return giftPrize(p, mine);
+  if (left.length) return giftPrize(left[0].for, left[0]);
   setWon(p);
 }
 const setActs = () => {
@@ -240,8 +246,7 @@ function setWon(p) {
   keep(); show("prize"); Snd.win(); hap("heavy");
   const slot = $("#p-slot"); slot.className = "slot"; slot.dataset.open = "1";
   slot.innerHTML = `<div class="setwon"><b>${esc(name(p))}</b><span>wins this one</span></div>`;
-  const waiting = (window.GIFTS || []).some(g => g.for === 1 - p && !S.gifts[g.id]);
-  $("#p-hint").textContent = waiting ? `Nothing left for ${name(p)}. ${name(1 - p)}'s Hanukkah gift is still waiting.` : `No gifts left for ${name(p)}`;
+  $("#p-hint").textContent = "Every gift is open";
   setActs();
 }
 
